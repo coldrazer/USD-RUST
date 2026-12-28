@@ -1,0 +1,16 @@
+[package]
+name = "oxusd-gf"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+description = "Linear algebra and number formatting (port of pxr/base/gf)"
+
+[lib]
+name = "oxusd_gf"
+
+[lints]
+workspace = true
+
+[dependencies]
+

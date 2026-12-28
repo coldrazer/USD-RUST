@@ -1,0 +1,16 @@
+[package]
+name = "oxusd-pcp"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+description = "Prim cache population: the composition engine (port of pxr/usd/pcp)"
+
+[lib]
+name = "oxusd_pcp"
+
+[lints]
+workspace = true
+
+[dependencies]
+oxusd-sdf = { path = "../sdf" }

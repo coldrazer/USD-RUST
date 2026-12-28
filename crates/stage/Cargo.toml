@@ -1,0 +1,18 @@
+[package]
+name = "oxusd-stage"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+description = "Composed stage, value resolution, clips, schema fallbacks and flattening (port of pxr/usd/usd)"
+
+[lib]
+name = "oxusd_stage"
+
+[lints]
+workspace = true
+
+[dependencies]
+oxusd-gf = { path = "../gf" }
+oxusd-sdf = { path = "../sdf" }
+oxusd-pcp = { path = "../pcp" }

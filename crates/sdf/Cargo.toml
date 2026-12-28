@@ -1,0 +1,16 @@
+[package]
+name = "oxusd-sdf"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+description = "Scene description: paths, values, layers and the usda/usdc/usdz formats (port of pxr/usd/sdf, ar, vt, ts)"
+
+[lib]
+name = "oxusd_sdf"
+
+[lints]
+workspace = true
+
+[dependencies]
+oxusd-gf = { path = "../gf" }

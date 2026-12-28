@@ -1,0 +1,21 @@
+[package]
+name = "oxusd-tools"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+description = "Command-line tools: usdcat, usdtree, usdresolve, usddump and friends in one binary"
+
+[[bin]]
+name = "oxusd"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+oxusd-gf = { path = "../gf" }
+oxusd-sdf = { path = "../sdf" }
+oxusd-pcp = { path = "../pcp" }
+oxusd-stage = { path = "../stage" }
+oxusd-geom = { path = "../geom" }

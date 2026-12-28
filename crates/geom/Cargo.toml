@@ -1,0 +1,18 @@
+[package]
+name = "oxusd-geom"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+description = "Geometry schemas: transforms, bounds, meshes, cameras (port of the core of pxr/usd/usdGeom)"
+
+[lib]
+name = "oxusd_geom"
+
+[lints]
+workspace = true
+
+[dependencies]
+oxusd-gf = { path = "../gf" }
+oxusd-sdf = { path = "../sdf" }
+oxusd-stage = { path = "../stage" }
