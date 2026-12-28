@@ -633,6 +633,7 @@ impl<'a> Indexer<'a> {
             let mode = Mode { implied_specializes: false, variants: false, contributes: o.contributes };
             let child = build(self.cache, &site, self.root_site, Some(&frame), mode);
             self.out.errors.extend(child.errors);
+            self.out.has_payloads |= child.has_payloads;
             self.out.graph.insert_graph(child.graph, &info)
         } else {
             let i = self.out.graph.insert(site, &info);

@@ -542,12 +542,12 @@ impl Lerp for Quatd {
 }
 impl Lerp for Quatf {
     fn lerp(a: &Self, b: &Self, t: f64) -> Self {
-        oxusd_gf::slerp(t, a.map(|c| c as f64), b.map(|c| c as f64)).map(|c| c as f32)
+        oxusd_gf::slerp_f32(t, *a, *b)
     }
 }
 impl Lerp for Quath {
     fn lerp(a: &Self, b: &Self, t: f64) -> Self {
-        oxusd_gf::slerp(t, a.map(|c| c.to_f64()), b.map(|c| c.to_f64())).map(Half::from_f64)
+        oxusd_gf::slerp_half(t, *a, *b)
     }
 }
 

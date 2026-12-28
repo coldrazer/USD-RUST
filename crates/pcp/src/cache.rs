@@ -4,19 +4,18 @@ use crate::graph::{ArcType, Graph, Node, NodeId};
 use crate::index::{compute, node_is_instanceable};
 use crate::LayerStack;
 use oxusd_sdf::keys::*;
-use oxusd_sdf::listop::apply_order;
-use oxusd_sdf::{Layer, LayerStore, Path, SpecType, Token, Value};
+use oxusd_sdf::{apply_order, Layer, LayerStore, Path, SpecType, Token, Value};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 use std::sync::{Arc, RwLock};
 
 /// Which payloads to compose, by stage path.
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub enum Payloads {
     #[default]
     All,
     None,
-    Matching(Box<dyn Fn(&Path) -> bool + Send + Sync>),
+    Matching(Arc<dyn Fn(&Path) -> bool + Send + Sync>),
 }
 
 /// The composition graph of one prim, with nodes numbered from strongest to
@@ -87,7 +86,7 @@ impl Cache {
     pub(crate) fn is_muted(&self, id: &str) -> bool {
         self.muted.contains(id)
     }
-    pub(crate) fn includes_payload(&self, p: &Path) -> bool {
+    pub fn includes_payload(&self, p: &Path) -> bool {
         match &self.payloads {
             Payloads::All => true,
             Payloads::None => false,
@@ -164,6 +163,16 @@ fn add_names(n: &Node, field: &str, order: Option<&str>, names: &mut Vec<Token>,
 }
 
 impl PrimIndex {
+    /// An index without any opinions.
+    pub fn empty(path: Path) -> Self {
+        PrimIndex {
+            path,
+            graph: Graph { nodes: vec![] },
+            instanceable: false,
+            has_payloads: false,
+            errors: vec![],
+        }
+    }
     /// Nodes from strongest to weakest.
     pub fn nodes(&self) -> &[Node] {
         &self.graph.nodes
@@ -172,6 +181,10 @@ impl PrimIndex {
     /// arcs.
     pub fn is_instanceable(&self) -> bool {
         self.instanceable
+    }
+    /// Whether a node's opinions are part of what an instance shares.
+    pub fn node_is_instanceable(&self, i: NodeId) -> bool {
+        i != 0 && node_is_instanceable(&self.nodes()[i])
     }
     /// Every opinion site, strongest first: the node and a layer index within
     /// its stack.

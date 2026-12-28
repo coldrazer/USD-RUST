@@ -71,6 +71,53 @@ pub fn slerp(alpha: f64, a: Quatd, b: Quatd) -> Quatd {
     }
 }
 
+/// [`slerp`] in single precision, rounding where the reference
+/// implementation does.
+pub fn slerp_f32(alpha: f64, a: Quat<f32>, b: Quat<f32>) -> Quat<f32> {
+    let mut cos = ((a.imag[0] * b.imag[0] + a.imag[1] * b.imag[1] + a.imag[2] * b.imag[2]) + a.real * b.real) as f64;
+    let flip = cos < 0.0;
+    cos = cos.abs();
+    let (s0, s1) = if 1.0 - cos > 0.00001 {
+        let theta = cos.acos() as f32;
+        let sin = theta.sin() as f64;
+        let theta = theta as f64;
+        (((1.0 - alpha) * theta).sin() / sin, (alpha * theta).sin() / sin)
+    } else {
+        (1.0 - alpha, alpha)
+    };
+    let (s0, s1) = (s0 as f32, if flip { -s1 } else { s1 } as f32);
+    let mix = |x: f32, y: f32| s0 * x + s1 * y;
+    Quat {
+        real: mix(a.real, b.real),
+        imag: [mix(a.imag[0], b.imag[0]), mix(a.imag[1], b.imag[1]), mix(a.imag[2], b.imag[2])],
+    }
+}
+
+/// [`slerp`] in half precision. Intermediate angles are rounded to halves
+/// too, as the reference implementation does.
+pub fn slerp_half(alpha: f64, a: Quat<Half>, b: Quat<Half>) -> Quat<Half> {
+    let h = |x: f64| Half::from_f64(x);
+    let f = |x: Half| x.to_f32();
+    let im = f(a.imag[0]) * f(b.imag[0]) + f(a.imag[1]) * f(b.imag[1]) + f(a.imag[2]) * f(b.imag[2]);
+    let mut cos = (f(Half::from_f32(im)) + f(a.real) * f(b.real)) as f64;
+    let flip = cos < 0.0;
+    cos = cos.abs();
+    let (s0, s1) = if 1.0 - cos > 0.00001 {
+        let theta = h(cos.acos()).to_f64();
+        let sin = h(theta.sin()).to_f64();
+        (((1.0 - alpha) * theta).sin() / sin, (alpha * theta).sin() / sin)
+    } else {
+        (1.0 - alpha, alpha)
+    };
+    let (s0, s1) = (h(s0), h(if flip { -s1 } else { s1 }));
+    let mul = |s: Half, x: Half| Half::from_f32(f(s) * f(x));
+    let mix = |x: Half, y: Half| Half::from_f32(f(mul(s0, x)) + f(mul(s1, y)));
+    Quat {
+        real: mix(a.real, b.real),
+        imag: [mix(a.imag[0], b.imag[0]), mix(a.imag[1], b.imag[1]), mix(a.imag[2], b.imag[2])],
+    }
+}
+
 pub fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
     a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }

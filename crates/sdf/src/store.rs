@@ -145,6 +145,9 @@ impl LayerStore {
         if path.is_empty() || path.starts_with("anon:") {
             return path.into();
         }
+        if let Some((pkg, inner)) = split_package(path) {
+            return join_package(&self.identifier_impl(anchor, &pkg), &inner);
+        }
         let searchable = !path.starts_with(['.', '/']);
         let inside = if is_package(at) { self.package_root(at) } else { split_package(at).map(|_| at.into()) };
         if let Some((pkg, inner)) = inside.as_deref().and_then(split_package) {
@@ -171,7 +174,9 @@ impl LayerStore {
 
     /// Resolve an asset path authored in `anchor`, for value resolution.
     pub fn resolve_from(&self, anchor: &Layer, path: &str) -> Option<String> {
-        self.resolve(&self.identifier(anchor, path))
+        let id = self.identifier(anchor, path);
+        let (path, args) = id.find(ARGS).map_or((id.as_str(), ""), |i| id.split_at(i));
+        Some(self.resolve(path)? + args)
     }
 
     /// Open a layer by path. Repeated opens return the same layer.

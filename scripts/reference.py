@@ -9,7 +9,10 @@ Needs `pip install usd-core`.
 import os
 import sys
 
-from pxr import Pcp, Sdf
+# Make prototype numbering repeatable.
+os.environ["USD_ASSIGN_PROTOTYPES_DETERMINISTICALLY"] = "1"
+
+from pxr import Pcp, Sdf, Usd  # noqa: E402
 
 
 def usda(path):
@@ -102,7 +105,94 @@ def pcp(path):
     return "\n\n".join(out) + "\n"
 
 
-MODES = {"usda": usda, "layer": layer, "pcp": pcp}
+def flatten(path):
+    stage = Usd.Stage.Open(path)
+    return stage.Flatten(addSourceFileComment=False).ExportToString()
+
+
+SKIP = {"typeName", "custom", "variability", "default", "timeSamples", "spline", "specifier"}
+
+
+def put_metadata(spec, obj):
+    for k, v in obj.GetAllMetadata().items():
+        if k not in SKIP:
+            try:
+                spec.SetInfo(k, v)
+            except Exception:  # noqa: BLE001 - not valid on this kind of spec
+                pass
+
+
+def probe_times(attr):
+    t = attr.GetTimeSamples()
+    if t:
+        mid = [(t[0] + t[1]) / 2] if len(t) > 1 else []
+        return sorted({t[0] - 1, t[0], t[len(t) // 2], t[-1], t[-1] + 1, *mid})
+    return [0.0, 1.5, 10.0, 24.25] if attr.ValueMightBeTimeVarying() else [1.0]
+
+
+def stage(path):
+    """What a stage reports for every prim and property, recorded as a layer."""
+    s = Usd.Stage.Open(path)
+    out = Sdf.Layer.CreateAnonymous(".usda")
+    everything = Usd.TraverseInstanceProxies(Usd.PrimAllPrimsPredicate)
+    for i, prim in enumerate(Usd.PrimRange(s.GetPseudoRoot(), everything)):
+        if i == 0:
+            put_metadata(out.pseudoRoot, prim)
+            continue
+        if i > 400:
+            break
+        spec = Sdf.CreatePrimInLayer(out, prim.GetPath())
+        spec.specifier = prim.GetSpecifier()
+        if prim.GetTypeName():
+            spec.typeName = prim.GetTypeName()
+        put_metadata(spec, prim)
+        flags = [n for n, f in (
+            ("active", prim.IsActive()), ("loaded", prim.IsLoaded()), ("model", prim.IsModel()),
+            ("group", prim.IsGroup()), ("component", prim.IsComponent()), ("defined", prim.IsDefined()),
+            ("abstract", prim.IsAbstract()), ("instance", prim.IsInstance()), ("proxy", prim.IsInstanceProxy()),
+            ("payload", prim.HasPayload())) if f]
+        note = {"flags": " ".join(flags), "schemas": " ".join(prim.GetAppliedSchemas())}
+        spec.SetInfo("customData", note)
+        for prop in prim.GetProperties():
+            name = prop.GetName()
+            if isinstance(prop, Usd.Relationship):
+                p = Sdf.RelationshipSpec(spec, name, prop.IsCustom())
+                p.targetPathList.explicitItems = prop.GetTargets()
+                put_metadata(p, prop)
+                continue
+            ty = prop.GetTypeName()
+            if not ty:
+                continue
+            as_text = str(ty).startswith("asset")
+            p = Sdf.AttributeSpec(spec, name, Sdf.ValueTypeNames.String if as_text else ty,
+                                  prop.GetVariability(), prop.IsCustom())
+            put_metadata(p, prop)
+            if prop.GetConnections():
+                p.connectionPathList.explicitItems = prop.GetConnections()
+
+            def shown(v):
+                if v is None or not as_text:
+                    return v
+                each = [v] if isinstance(v, Sdf.AssetPath) else list(v)
+                return " ".join("%s|%s" % (a.path, a.resolvedPath) for a in each)
+
+            authored = prop.HasAuthoredValue()
+            note = {"authored": authored, "samples": len(prop.GetTimeSamples())}
+            p.SetInfo("customData", note)
+            try:
+                v = shown(prop.Get())
+                if v is not None:
+                    p.default = v
+                if authored:
+                    for t in probe_times(prop):
+                        v = shown(prop.Get(t))
+                        out.SetTimeSample(p.path, t, Sdf.ValueBlock() if v is None else v)
+            except Exception:  # noqa: BLE001 - value of the wrong type
+                p.SetInfo("comment", "mismatch")
+    return out.ExportToString()
+
+
+MODES = {"stage": stage, "usda": usda, "layer": layer, "pcp": pcp, "flatten": flatten}
 
 
 def save(out, i, text):

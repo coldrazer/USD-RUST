@@ -71,6 +71,8 @@ fn one(mode: &str, file: &str) -> Result<String, String> {
             Ok(oxusd_sdf::write_usda(&d))
         }
         "pcp" => pcp(file),
+        "stage" => stage(file),
+        "flatten" => Ok(oxusd_sdf::write_usda(&oxusd_stage::Stage::open(file)?.flatten().data())),
         _ => Err(format!("unknown mode {mode}")),
     }
 }
@@ -131,4 +133,121 @@ fn pcp(file: &str) -> Result<String, String> {
         open.extend(names.iter().rev().map(|n| p.child(n.clone())));
     }
     Ok(out.join("\n\n") + "\n")
+}
+
+/// What a stage reports for every prim and property, recorded as a layer.
+fn stage(file: &str) -> Result<String, String> {
+    use oxusd_sdf::keys::*;
+    use oxusd_sdf::schema::{find_type, is_structural, metadata_type};
+    use oxusd_sdf::{Dict, LayerData, ListOp, Path as P, SpecType, TimeSamples, Token, Value};
+    use oxusd_stage::Time;
+    let s = oxusd_stage::Stage::open(file)?;
+    let layer = oxusd_sdf::Layer::anonymous("stage.usda");
+    let skip = [TYPE_NAME, CUSTOM, VARIABILITY, DEFAULT, TIME_SAMPLES, SPLINE, SPECIFIER];
+    // Tokens in dictionaries pass through Python as strings.
+    fn strings(v: Value) -> Value {
+        match v {
+            Value::Token(t) => Value::String(t.to_string()),
+            Value::Dictionary(d) => Value::Dictionary(d.into_iter().map(|(k, v)| (k, strings(v))).collect()),
+            v => v,
+        }
+    }
+    let put = |out: &mut LayerData, ty: SpecType, p: &P, m: Vec<(Token, Value)>| {
+        for (k, v) in m {
+            let v = if v.as_dict().is_some() { strings(v) } else { v };
+            if !skip.contains(&k.as_str()) && (metadata_type(ty, &k).is_some() || is_structural(ty, &k)) {
+                out.set(p, k, v);
+            }
+        }
+    };
+    let text = |a: &oxusd_sdf::AssetPath| format!("{}|{}", a.path, a.resolved);
+    let shown = |v: Value| match &v {
+        Value::Asset(a) => Value::String(text(a)),
+        Value::AssetArray(a) => Value::String(a.iter().map(text).collect::<Vec<_>>().join(" ")),
+        _ => v,
+    };
+    layer.edit(|out| {
+        let root = s.root_prim();
+        put(out, SpecType::PseudoRoot, &P::root(), root.all_metadata());
+        let mut open = root.all_children();
+        open.reverse();
+        let mut count = 0;
+        while let Some(prim) = open.pop().filter(|_| count < 400) {
+            count += 1;
+            let p = prim.path();
+            out.create_prim(p);
+            out.set(p, SPECIFIER, Value::Specifier(prim.specifier()));
+            if !prim.type_name().is_empty() {
+                out.set(p, TYPE_NAME, Value::Token(prim.type_name().clone()));
+            }
+            put(out, SpecType::Prim, p, prim.all_metadata());
+            let flags = [
+                ("active", prim.is_active()),
+                ("loaded", prim.is_loaded()),
+                ("model", prim.is_model()),
+                ("group", prim.is_group()),
+                ("component", prim.is_component()),
+                ("defined", prim.is_defined()),
+                ("abstract", prim.is_abstract()),
+                ("instance", prim.is_instance()),
+                ("proxy", prim.is_instance_proxy()),
+                ("payload", prim.has_payload()),
+            ];
+            let flags: Vec<&str> = flags.iter().filter(|(_, f)| *f).map(|(n, _)| *n).collect();
+            let mut note = Dict::new();
+            note.insert("flags".into(), flags.join(" ").as_str().into());
+            note.insert("schemas".into(), prim.applied_schemas().join(" ").as_str().into());
+            out.set(p, "customData", Value::Dictionary(note));
+            for prop in prim.properties() {
+                let q = p.property(prop.name().clone());
+                let targets = prop.targets();
+                if !prop.is_attribute() {
+                    out.create_relationship(&q, prop.is_custom());
+                    if !targets.is_empty() {
+                        out.set(&q, TARGET_PATHS, Value::PathListOp(ListOp::explicit(targets)));
+                    }
+                    put(out, SpecType::Relationship, &q, prop.all_metadata());
+                    continue;
+                }
+                let ty = prop.type_name();
+                if find_type(&ty).is_none() {
+                    continue;
+                }
+                let ty = if ty.starts_with("asset") { "string" } else { &ty };
+                out.create_attribute(&q, ty, prop.variability(), prop.is_custom());
+                put(out, SpecType::Attribute, &q, prop.all_metadata());
+                if !targets.is_empty() {
+                    out.set(&q, CONNECTION_PATHS, Value::PathListOp(ListOp::explicit(targets)));
+                }
+                let authored = prop.has_authored_value();
+                let times = prop.time_samples();
+                let mut note = Dict::new();
+                note.insert("authored".into(), Value::Bool(authored));
+                note.insert("samples".into(), Value::Int(times.len() as i32));
+                out.set(&q, "customData", Value::Dictionary(note));
+                if let Some(v) = prop.get(Time::Default) {
+                    out.set(&q, DEFAULT, shown(v));
+                }
+                if authored {
+                    let mut t = if times.is_empty() {
+                        if prop.might_be_time_varying() { vec![0.0, 1.5, 10.0, 24.25] } else { vec![1.0] }
+                    } else {
+                        let n = times.len();
+                        let mut t = vec![times[0] - 1.0, times[0], times[n / 2], times[n - 1], times[n - 1] + 1.0];
+                        t.extend(times.get(1).map(|x| (times[0] + x) / 2.0));
+                        t
+                    };
+                    t.sort_by(f64::total_cmp);
+                    t.dedup();
+                    let mut m = TimeSamples::default();
+                    for t in t {
+                        m.insert(t, prop.get(t).map_or(Value::Block, shown));
+                    }
+                    out.set(&q, TIME_SAMPLES, Value::TimeSamples(Arc::new(m)));
+                }
+            }
+            open.extend(prim.all_children().into_iter().rev());
+        }
+    });
+    Ok(oxusd_sdf::write_usda(&layer.data()))
 }

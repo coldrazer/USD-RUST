@@ -4,8 +4,9 @@
 
 mod array_edit;
 mod codec;
+mod compose;
 mod layer;
-pub mod listop;
+mod listop;
 mod path;
 pub mod schema;
 mod spline;
@@ -15,6 +16,7 @@ mod unicode;
 pub mod value;
 
 pub use array_edit::{default_elem, ArrayEdit, Edit, END};
+pub use compose::Transform;
 pub use layer::{keys, Layer, LayerData, Spec};
 pub use listop::{apply_order, ListOp, ListOpKind};
 pub use path::{Elem as PathElem, Path};

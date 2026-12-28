@@ -60,9 +60,9 @@ pub fn run(o: Options) -> Result<String, String> {
     let payloads = match o.payloads {
         None => Payloads::All,
         Some((want, s)) if s.starts_with('/') => {
-            Payloads::Matching(Box::new(move |p| p.to_string().starts_with(&s) == want))
+            Payloads::Matching(Arc::new(move |p: &Path| p.to_string().starts_with(&s) == want))
         }
-        Some((want, s)) => Payloads::Matching(Box::new(move |p| p.to_string().contains(&s) == want)),
+        Some((want, s)) => Payloads::Matching(Arc::new(move |p: &Path| p.to_string().contains(&s) == want)),
     };
     let cache =
         Cache::with_options(store.clone(), &root, session.as_ref(), payloads, o.fallbacks, Default::default());

@@ -121,6 +121,40 @@ impl Spline {
             Err(i) => self.knots.insert(i, k),
         }
     }
+    /// Move the spline through a layer offset. The scale must be positive, as
+    /// composition guarantees.
+    pub fn retime(&self, o: &crate::LayerOffset) -> Spline {
+        let mut s = self.clone();
+        for e in [&mut s.pre, &mut s.post] {
+            if e.is_looping() {
+                e.loop_boundary = e.loop_boundary.map(|t| o.apply(t));
+            }
+            if e.mode == ExtrapMode::Sloped && !matches!(s.kind, Kind::TimeCode | Kind::Duration) {
+                e.slope /= o.scale;
+            }
+        }
+        for k in &mut s.knots {
+            k.time = o.apply(k.time);
+            k.pre_width *= o.scale;
+            k.post_width *= o.scale;
+            match s.kind {
+                Kind::TimeCode => {
+                    k.value = o.apply(k.value);
+                    k.pre_value = k.pre_value.map(|v| o.apply(v));
+                }
+                Kind::Duration => {
+                    k.value *= o.scale;
+                    k.pre_value = k.pre_value.map(|v| v * o.scale);
+                }
+                _ => {
+                    k.pre_slope /= o.scale;
+                    k.post_slope /= o.scale;
+                }
+            }
+        }
+        s
+    }
+
 
     /// Round to the precision of the spline's value type.
     pub fn quantize(&self, v: f64) -> f64 {

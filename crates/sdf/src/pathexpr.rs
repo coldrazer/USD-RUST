@@ -87,6 +87,8 @@ impl Expr {
                 Expr::Ref { path: f(&Path::parse(path)?)?.to_string(), name: name.clone() }
             }
             Expr::Ref { .. } => self.clone(),
+            // These match anywhere, so there is no location to map.
+            Expr::Pattern(p) if p.starts_with("//") => self.clone(),
             Expr::Pattern(p) => {
                 let (prefix, rest) = split_prefix(p);
                 let q = f(&prefix)?;
