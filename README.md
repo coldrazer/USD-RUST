@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/Rust-1.82%2B-e5895a?style=flat-square&labelColor=17232d" alt="Rust 1.82 or newer">
   <img src="https://img.shields.io/badge/dependencies-none-2a9d8f?style=flat-square&labelColor=17232d" alt="No dependencies">
   <img src="https://img.shields.io/badge/unsafe%20code-none-2a9d8f?style=flat-square&labelColor=17232d" alt="No unsafe code">
-  <a href="#licence"><img src="https://img.shields.io/badge/licence-Apache%202.0%20%2B%20TOST%201.0-5b7083?style=flat-square&labelColor=17232d" alt="Apache 2.0 and TOST 1.0"></a>
+  <a href="#license"><img src="https://img.shields.io/badge/license-Apache%202.0%20%2B%20TOST%201.0-5b7083?style=flat-square&labelColor=17232d" alt="Apache 2.0 and TOST 1.0"></a>
 </p>
 
 <p align="center">
@@ -47,17 +47,18 @@ That installs one command, `oxusd`:
 
 | Command | Does |
 | :-- | :-- |
-| `oxusd info shot.usd` | Summarizes a stage: prims, types, layers, bounds, problems |
-| `oxusd tree shot.usd -p` | Shows the prims and their properties |
-| `oxusd get shot.usd /World/Ball.radius -t 12` | Reads one value at a time |
-| `oxusd cat model.usdc -o model.usda` | Converts between text and binary |
-| `oxusd flatten shot.usd -o flat.usdc` | Composes everything into one layer |
-| `oxusd bounds shot.usd /World` | Measures world-space bounding boxes |
-| `oxusd check assets/*.usd` | Finds missing files, composition errors and broken meshes |
-| `oxusd pack model.usdz model.usdc wood.png` | Bundles files into a package |
-| `oxusd compose shot.usd` | Shows where every opinion comes from |
+| `oxusd info shot.usd` | Summarizes a stage |
+| `oxusd tree shot.usd -p` | Lists prims and properties |
+| `oxusd get shot.usd /World/Ball.radius -t 12` | Reads a value at a time |
+| `oxusd cat model.usdc -o model.usda` | Converts text and binary |
+| `oxusd flatten shot.usd -o flat.usdc` | Merges all layers into one |
+| `oxusd bounds shot.usd /World` | Measures bounding boxes |
+| `oxusd check assets/*.usd` | Finds missing files and errors |
+| `oxusd pack model.usdz model.usdc wood.png` | Makes a package |
+| `oxusd compose shot.usd` | Shows where each value comes from |
 
-`check` exits with an error when it finds a problem, so it works in build scripts.
+`check` looks for missing files, composition errors and broken meshes. It exits with
+an error when it finds any, so it works in build scripts.
 
 ### As a library
 
@@ -199,24 +200,19 @@ Raw results: [`benchmarks/results.csv`](benchmarks/results.csv).
 
 ## What's inside
 
-```mermaid
-flowchart LR
-    files([".usda  .usdc  .usdz"]) --> sdf
-    gf["oxusd-gf<br>math"] --> sdf
-    sdf["oxusd-sdf<br>paths, values, layers"] --> pcp["oxusd-pcp<br>composition"]
-    pcp --> stage["oxusd-stage<br>prims, time, schemas"]
-    stage --> geom["oxusd-geom<br>transforms, bounds"]
-    geom --> tools["oxusd<br>command line"]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/charts/structure-dark.svg">
+  <img src="docs/charts/structure-light.svg" alt="Files are read by oxusd-sdf, composed by oxusd-pcp, presented by oxusd-stage, measured by oxusd-geom and used by the oxusd command. All build on oxusd-gf." width="100%">
+</picture>
 
 | Crate | Ports | Holds |
 | :-- | :-- | :-- |
-| [`oxusd-gf`](crates/gf) | `gf` | Vectors, matrices, quaternions, half floats, boxes |
-| [`oxusd-sdf`](crates/sdf) | `sdf`, `vt`, `ts`, `ar` | Paths, values, layers, splines, asset lookup, file formats |
-| [`oxusd-pcp`](crates/pcp) | `pcp` | Sublayers, references, payloads, inherits, specializes, variants, relocates |
-| [`oxusd-stage`](crates/stage) | `usd` | Stages, prims, properties, schemas, value clips, instancing, flattening, editing |
-| [`oxusd-geom`](crates/geom) | `usdGeom` | Transforms, visibility, purpose, bounds, primvars, meshes |
-| [`oxusd-tools`](crates/tools) | `usdcat`, `usdtree` and others | The `oxusd` command |
+| [`oxusd-gf`](crates/gf) | `gf` | Vectors, matrices, quaternions, boxes |
+| [`oxusd-sdf`](crates/sdf) | `sdf`, `vt`, `ts`, `ar` | Paths, values, layers, file formats |
+| [`oxusd-pcp`](crates/pcp) | `pcp` | Every way layers and prims combine |
+| [`oxusd-stage`](crates/stage) | `usd` | Prims, values over time, instancing, editing |
+| [`oxusd-geom`](crates/geom) | `usdGeom` | Transforms, bounds, primvars, meshes |
+| [`oxusd-tools`](crates/tools) | `usdcat` and others | The `oxusd` command |
 
 ## Limits
 
@@ -228,7 +224,7 @@ formats such as Alembic, Draco and MaterialX.
 
 - An edit recomposes the whole stage. Pixar's build updates only what changed.
 - Schemas other than geometry load with their properties and fallback values, but
-  without behaviour such as skinning, shading networks or physics.
+  without behavior such as skinning, shading networks or physics.
 - Skeletons and skinned models have no bounds unless the file stores an extent,
   and point instancers ignore velocities.
 - Splines inside value clips are not interpolated across clips or flattened.
@@ -260,11 +256,11 @@ $ python3 scripts/report.py        # rebuild the charts, workbook and tables
 | [`benchmarks/run.py`](benchmarks/run.py) | Measures speed and memory |
 | [`scripts/report.py`](scripts/report.py) | Rebuilds the charts, the workbook and the tables above |
 
-## Licence
+## License
 
 This is a derivative work of OpenUSD, copyright Pixar, used under the
 [Tomorrow Open Source Technology License 1.0](LICENSE-OpenUSD.txt), with its
-[notice](NOTICE.txt). That licence is Apache 2.0 with a different trademark
+[notice](NOTICE.txt). That license is Apache 2.0 with a different trademark
 section. The repository's own [LICENSE](LICENSE) is Apache 2.0.
 
 This project is not affiliated with or endorsed by Pixar. The banner art was

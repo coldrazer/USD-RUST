@@ -128,7 +128,7 @@ pub fn info(a: &Args) -> Output {
     line("file", stage.root_layer().identifier.clone());
     line("default prim", stage.default_prim().map_or("-".into(), |p| p.path().to_string()));
     line("up axis", oxusd_geom::up_axis(&stage) + said("upAxis"));
-    line("metres per unit", format!("{}{}", oxusd_geom::meters_per_unit(&stage), said("metersPerUnit")));
+    line("meters per unit", format!("{}{}", oxusd_geom::meters_per_unit(&stage), said("metersPerUnit")));
     if let (Some(s), Some(e)) = (stage.start_time(), stage.end_time()) {
         line("time range", format!("{s} to {e}, {} per second", stage.time_codes_per_second()));
     }

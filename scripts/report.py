@@ -241,6 +241,28 @@ def memory_chart(tests, theme):
     s.save("memory", theme)
 
 
+def structure(theme):
+    """How the crates build on each other."""
+    s = Svg(theme, 960, 218, "How the crates fit together", "Each one uses those to its left",
+            "Files are read by oxusd-sdf, composed by oxusd-pcp, presented by oxusd-stage, measured by oxusd-geom and used by the oxusd command")
+    steps = [("Files", ".usda .usdc .usdz"), ("oxusd-sdf", "layers and values"), ("oxusd-pcp", "composition"),
+             ("oxusd-stage", "prims, time, schemas"), ("oxusd-geom", "transforms, bounds"), ("oxusd", "command line")]
+    w, h, gap, y = 134, 62, 20, 88
+    for i, (name, what) in enumerate(steps):
+        x = 28 + i * (w + gap)
+        s.parts.append('<rect x="%g" y="%g" width="%g" height="%g" rx="8" fill="%s" stroke="%s" stroke-width="1.5"/>'
+                       % (x, y, w, h, s.c["grid"] if i else s.c["surface"], s.c["ours"] if i else s.c["both"]))
+        for dy, t, size, color, weight in ((27, name, 14.5, "text", 600), (47, what, 12, "soft", 400)):
+            s.parts.append('<text x="%g" y="%g" font-size="%g" fill="%s" font-weight="%d" text-anchor="middle">%s</text>'
+                           % (x + w / 2, y + dy, size, s.c[color], weight, esc(t)))
+        if i:
+            m = y + h / 2
+            s.parts.append('<path d="M%g %gh%gm-5 -5l5 5l-5 5" fill="none" stroke="%s" stroke-width="1.5" stroke-linecap="round" '
+                           'stroke-linejoin="round"/>' % (x - gap + 3, m, gap - 6, s.c["soft"]))
+    s.text(28, 188, "oxusd-gf, the math, sits under all of them.", 13, "soft")
+    s.save("structure", theme)
+
+
 # --- workbook ---------------------------------------------------------------
 
 COVERAGE = [
@@ -254,7 +276,7 @@ COVERAGE = [
     ("usdGeom", "Geometry", "Core", "Transforms, visibility, purpose, extents, bounds, primvars, mesh triangulation"),
     ("kind", "Model kinds", "Core", "Built-in kinds"),
     ("usdShade, usdLux, usdSkel, usdPhysics, usdVol, usdRender, usdUI and others", "Other schemas", "Data only",
-     "Prims, properties and fallback values load; no behaviour such as skinning or shading networks"),
+     "Prims, properties and fallback values load; no behavior such as skinning or shading networks"),
     ("usdUtils", "Utilities", "Partly", "Packaging and checking, in the oxusd command"),
     ("bin (usdcat, usdtree and others)", "Command-line tools", "Partly", "oxusd cat, flatten, tree, info, get, bounds, check, pack"),
     ("plug, tf, arch, work, trace", "C++ foundations", "Not needed", "Rust's standard library takes their place"),
@@ -387,7 +409,7 @@ def workbook(rates, differences, results, machine):
     bench("Benchmarks", "Medians of 15 runs in three processes. Speed-up is Pixar's time divided by USD-RUST's: above 1 means USD-RUST is faster.",
           tests, False)
     bench("Scaling", "Opening a stage as the number of referenced buildings grows.", pairs(results, "scaling"), True)
-    sheet("Coverage", "Ported: nearly all of it. Core: the parts that the rest of this library needs. Data only: values load, behaviour does not.",
+    sheet("Coverage", "Ported: nearly all of it. Core: the parts that the rest of this library needs. Data only: values load, behavior does not.",
           [("Part of OpenUSD", 44), ("What it does", 22), ("Status", 14), ("Notes", 90)], COVERAGE)
     wb.save(os.path.join(ROOT, "docs", "usd-rust-report.xlsx"))
 
@@ -442,6 +464,7 @@ def main():
         match_chart(rates, theme)
         speed_chart(tests, theme)
         memory_chart(tests, theme)
+        structure(theme)
     workbook(rates, differences, results, machine)
     readme(rates, results)
 

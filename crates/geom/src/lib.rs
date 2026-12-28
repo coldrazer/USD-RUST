@@ -71,7 +71,7 @@ pub fn up_axis(stage: &Stage) -> String {
     stage.metadata("upAxis").as_ref().and_then(Value::as_str).unwrap_or("Y").into()
 }
 
-/// The size of a scene unit: a centimetre unless the stage says otherwise.
+/// The size of a scene unit: a centimeter unless the stage says otherwise.
 pub fn meters_per_unit(stage: &Stage) -> f64 {
     stage.metadata("metersPerUnit").and_then(|v| v.as_f64()).unwrap_or(0.01)
 }
