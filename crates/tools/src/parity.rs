@@ -3,6 +3,7 @@
 //! the same operation in the reference implementation.
 
 use oxusd_pcp::{Cache, Payloads};
+use oxusd_sdf::Value;
 use std::path::Path;
 use std::process::ExitCode;
 use std::sync::Arc;
@@ -258,7 +259,34 @@ fn six(x: f64) -> String {
     if x.abs() < 1e-7 { "0".into() } else { oxusd_gf::fmt_g6(x) }
 }
 
-/// Transforms, visibility, purpose and bounds of every prim.
+/// A value's length and numbers added up, to compare without printing it.
+fn digest(ty: &str, v: Option<Value>) -> String {
+    let ty = ty.trim_end_matches("[]");
+    let single = ty.ends_with('f') || ty.starts_with("float");
+    let Some(v) = v else { return "none".into() };
+    let n = if v.is_array() { v.len().unwrap_or(0) } else { 1 };
+    let mut total = 0.0f64;
+    for i in 0..n {
+        let e = if v.is_array() { v.element(i) } else { Some(v.clone()) };
+        let numbers: Vec<f64> = match e {
+            Some(Value::Asset(_)) | None => vec![0.0],
+            Some(e) => match (e.as_str(), e.as_bool()) {
+                (Some(s), _) => vec![s.chars().count() as f64],
+                (_, Some(b)) => vec![b as u8 as f64],
+                _ => {
+                    let text = e.to_text();
+                    text.split(['(', ')', ',', ' ']).filter_map(|x| x.parse::<f64>().ok()).map(|x| if single { x as f32 as f64 } else { x }).collect()
+                }
+            },
+        };
+        total += numbers.iter().enumerate().map(|(j, x)| x * (1 + i % 7 + j) as f64).sum::<f64>();
+    }
+    let total = if total.abs() > 1e-5 { total } else { 0.0 };
+    let sci = format!("{total:.4e}");
+    format!("{n} {}", oxusd_gf::fmt_g6(sci.parse().unwrap_or(total)))
+}
+
+/// Transforms, visibility, purpose, bounds and primvars of every prim.
 fn geom(file: &str) -> Result<String, String> {
     use oxusd_stage::Time;
     let s = oxusd_stage::Stage::open(file)?;
@@ -294,6 +322,11 @@ fn geom(file: &str) -> Result<String, String> {
                 }
             }
             out.push('\n');
+            for v in oxusd_geom::primvars(&prim, time) {
+                let value = digest(&v.type_name, v.flattened());
+                let (name, ty, how) = (&v.name, &v.type_name, &v.interpolation);
+                out += &format!("  {name} {ty} {how} {} <{}> {value}\n", v.element_size, v.prim);
+            }
             open.extend(prim.all_children().into_iter().rev());
         }
     }

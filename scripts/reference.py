@@ -12,7 +12,7 @@ import sys
 # Make prototype numbering repeatable.
 os.environ["USD_ASSIGN_PROTOTYPES_DETERMINISTICALLY"] = "1"
 
-from pxr import Pcp, Sdf, Usd, UsdGeom  # noqa: E402
+from pxr import Gf, Pcp, Sdf, Usd, UsdGeom  # noqa: E402
 
 
 def usda(path):
@@ -196,6 +196,29 @@ def six(x):
     return "0" if abs(x) < 1e-7 else "%.6g" % x
 
 
+def digest(ty, v):
+    """A value's length and numbers added up, to compare without printing it."""
+    if v is None:
+        return "none"
+    if not ty.isArray:
+        v = [v]
+
+    def flat(x):
+        if isinstance(x, Gf.Quatd) or isinstance(x, Gf.Quatf) or isinstance(x, Gf.Quath):
+            return [x.real, *x.imaginary]
+        if isinstance(x, (bool, int, float)):
+            return [float(x)]
+        try:
+            return [y for z in x for y in flat(z)] if not isinstance(x, str) else [float(len(x))]
+        except TypeError:
+            return [0.0]
+    total = 0.0
+    for i, x in enumerate(v):
+        for j, y in enumerate(flat(x)):
+            total += y * (1 + i % 7 + j)
+    return "%d %.5g" % (len(v), total if abs(total) > 1e-5 else 0)
+
+
 def geom(path):
     """Transforms, visibility, purpose and bounds of every prim."""
     s = Usd.Stage.Open(path)
@@ -220,6 +243,15 @@ def geom(path):
                 line += " empty" if b.IsEmpty() else " (%s)" % " ".join(
                     six(x) for x in (*b.GetMin(), *b.GetMax()))
             out.append(line)
+            found = UsdGeom.PrimvarsAPI(prim).FindPrimvarsWithInheritance()
+            for v in sorted(found, key=lambda v: v.GetPrimvarName()):
+                name, ty, interpolation, size = v.GetDeclarationInfo()
+                try:
+                    value = v.ComputeFlattened(time)
+                except Exception:  # noqa: BLE001 - raised for indices without a value
+                    value = None
+                out.append("  %s %s %s %d <%s> %s" % (
+                    name, ty, interpolation, size, v.GetAttr().GetPrim().GetPath(), digest(ty, value)))
     return "\n".join(out) + "\n"
 
 
