@@ -2,8 +2,9 @@
 
 use crate::types::*;
 use crate::{ArrayEdit, ListOp, Path, Spline, Token};
-use oxusd_gf::{fmt_f32, fmt_f64, fmt_g6, Half, Mat2d, Mat3d, Mat4d, Quat, Quatd, Quatf, Quath};
+use oxusd_gf::{write_f32, write_f64, fmt_g6, Half, Mat2d, Mat3d, Mat4d, Quat, Quatd, Quatf, Quath};
 use std::collections::BTreeMap;
+use std::fmt::Write;
 use std::sync::Arc;
 
 /// String-keyed dictionary, ordered by key.
@@ -559,7 +560,7 @@ macro_rules! text_display {
     ($($t:ty),*) => {$(
         impl Text for $t {
             fn text(&self, out: &mut String) {
-                out.push_str(&self.to_string());
+                let _ = write!(out, "{self}");
             }
         }
     )*};
@@ -572,12 +573,12 @@ impl Text for bool {
 }
 impl Text for f32 {
     fn text(&self, out: &mut String) {
-        out.push_str(&fmt_f32(*self));
+        write_f32(out, *self);
     }
 }
 impl Text for f64 {
     fn text(&self, out: &mut String) {
-        out.push_str(&fmt_f64(*self));
+        write_f64(out, *self);
     }
 }
 impl Text for Half {

@@ -143,13 +143,10 @@ read_atom! {
         a => a.to_f64().map(|v| v != 0.0),
     };
     u8, "uchar", |a| a.to_int();
-    i32, "int", |a| a.to_int();
     u32, "uint", |a| a.to_int();
     i64, "int64", |a| a.to_int();
     u64, "uint64", |a| a.to_int();
     Half, "half", |a| a.to_f64().map(Half::from_f64);
-    f32, "float", |a| a.to_f64().map(|v| v as f32);
-    f64, "double", |a| a.to_f64();
     TimeCode, "timecode", |a| a.to_f64().map(TimeCode);
     Duration, "duration", |a| a.to_f64().map(Duration);
     String, "string", |a| match a { Atom::Str(s) => Some(s), _ => None };
@@ -162,6 +159,31 @@ read_atom! {
         Atom::Str(s) | Atom::Asset(s) => Some(AssetPath::new(s)),
         _ => None,
     };
+}
+macro_rules! read_number {
+    ($($t:ty, $name:literal, |$q:ident| $quick:expr, |$a:ident| $e:expr);* $(;)?) => {$(
+        impl Read for $t {
+            fn read(p: &mut Parser) -> R<Self> {
+                if let Some(($q, end)) = p.plain_number() {
+                    if let Some(v) = $quick {
+                        p.i = end;
+                        return Ok(v);
+                    }
+                }
+                let at = p.i;
+                let $a = p.atom()?;
+                $e.ok_or_else(|| {
+                    p.i = at;
+                    p.err(format!("failed to read a value of type {}", $name))
+                })
+            }
+        }
+    )*};
+}
+read_number! {
+    i32, "int", |q| (q.trunc() == q && q.abs() < 2e9).then_some(q as i32), |a| a.to_int();
+    f32, "float", |q| Some(q as f32), |a| a.to_f64().map(|v| v as f32);
+    f64, "double", |q| Some(q), |a| a.to_f64();
 }
 impl<T: Read + Copy + Default, const N: usize> Read for [T; N] {
     fn read(p: &mut Parser) -> R<Self> {
@@ -237,7 +259,7 @@ impl<'a> Parser<'a> {
     }
 
     fn block_comment(&mut self) -> bool {
-        if !self.at("/*") {
+        if self.peek() != Some(b'/') || !self.at("/*") {
             return false;
         }
         match self.s[self.i + 2..].windows(2).position(|w| w == b"*/") {
@@ -276,6 +298,11 @@ impl<'a> Parser<'a> {
     }
     /// Anything ignorable, including newlines.
     fn multi(&mut self) {
+        // Usually there is one space, or nothing.
+        self.i += (self.peek() == Some(b' ')) as usize;
+        if !matches!(self.peek(), Some(b'#' | b'/' | b' ' | b'\t' | b'\r' | b'\n')) {
+            return;
+        }
         loop {
             self.single();
             if !matches!(self.peek(), Some(b'\r' | b'\n')) {
@@ -303,7 +330,9 @@ impl<'a> Parser<'a> {
     /// A list separator: the comma must be on the same line as the item.
     fn comma(&mut self) -> bool {
         let b = self.i;
-        self.inline();
+        if self.peek() != Some(b',') {
+            self.inline();
+        }
         if self.eat(b',') {
             self.multi();
             true
@@ -396,6 +425,42 @@ impl<'a> Parser<'a> {
     }
 
     // --- atoms ---
+
+    /// Read a short decimal number, by far the most common thing in a large
+    /// file, and say where it ends. `None` leaves anything harder to
+    /// [`Parser::number`].
+    fn plain_number(&self) -> Option<(f64, usize)> {
+        const TENS: [f64; 19] =
+            [1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15, 1e16, 1e17, 1e18];
+        let rest = &self.s[self.i..];
+        let neg = rest.first() == Some(&b'-');
+        let start = neg as usize;
+        let mut n = 0u64;
+        let mut point = None;
+        let mut end = rest.len();
+        for (i, &b) in rest.iter().enumerate().skip(start) {
+            let digit = b.wrapping_sub(b'0');
+            if digit < 10 {
+                n = n.wrapping_mul(10).wrapping_add(digit as u64);
+            } else if b == b'.' && point.is_none() && i > start {
+                point = Some(i);
+            } else if matches!(b, b'.' | b'e' | b'E') {
+                return None;
+            } else {
+                end = i;
+                break;
+            }
+        }
+        let decimals = point.map_or(0, |p| end - p - 1);
+        let digits = end - start.min(end) - point.is_some() as usize;
+        // Both parts are exact below 2^53, so the division rounds once and
+        // gives the nearest double, as full parsing would.
+        if digits == 0 || digits > 18 || n > 1 << 53 {
+            return None;
+        }
+        let v = n as f64 / TENS[decimals];
+        Some((if neg { -v } else { v }, self.i + end))
+    }
 
     fn number(&mut self) -> Option<Atom> {
         let b = self.i;

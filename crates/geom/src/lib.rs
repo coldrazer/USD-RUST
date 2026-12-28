@@ -21,25 +21,32 @@ use std::collections::HashMap;
 pub struct Geometry {
     time: Time,
     world: RefCell<HashMap<Path, Mat4d>>,
-    bounds: RefCell<HashMap<Path, Entry>>,
+    bounds: RefCell<HashMap<(Path, Option<String>), Entry>>,
+    purposes: RefCell<HashMap<Path, Option<String>>>,
 }
 
 impl Geometry {
     pub fn at(time: impl Into<Time>) -> Self {
-        Geometry { time: time.into(), world: RefCell::default(), bounds: RefCell::default() }
+        Geometry { time: time.into(), world: RefCell::default(), bounds: RefCell::default(), purposes: RefCell::default() }
     }
 
     /// A prim's purpose: its own or else the nearest ancestor's authored one.
     pub fn purpose(&self, prim: &Prim) -> String {
-        let mut p = Some(prim.clone());
-        while let Some(x) = p {
-            if let Some(v) = authored_purpose(&x) {
-                return v;
-            }
-            p = x.parent();
+        self.authored_purpose(prim).unwrap_or_else(|| {
+            let own = if prim.is_a("Imageable") { prim.get("purpose", Time::Default) } else { None };
+            own.as_ref().and_then(Value::as_str).unwrap_or("default").into()
+        })
+    }
+    /// The purpose authored on a prim or its nearest ancestor with one.
+    fn authored_purpose(&self, prim: &Prim) -> Option<String> {
+        if let Some(p) = self.purposes.borrow().get(prim.path()) {
+            return p.clone();
         }
-        let own = if prim.is_a("Imageable") { prim.get("purpose", Time::Default) } else { None };
-        own.as_ref().and_then(Value::as_str).unwrap_or("default").into()
+        let a = prim.attribute("purpose").filter(|a| prim.is_a("Imageable") && a.has_authored_value());
+        let own = a.and_then(|a| a.get(Time::Default)?.as_str().map(String::from));
+        let p = own.or_else(|| self.authored_purpose(&prim.parent()?));
+        self.purposes.borrow_mut().insert(prim.path().clone(), p.clone());
+        p
     }
 
     /// Whether neither the prim nor any ancestor is invisible.
@@ -57,11 +64,6 @@ impl Geometry {
         prim.is_a("Imageable")
             && prim.get("visibility", self.time).as_ref().and_then(Value::as_str) == Some("invisible")
     }
-}
-
-fn authored_purpose(prim: &Prim) -> Option<String> {
-    let a = prim.attribute("purpose").filter(|a| prim.is_a("Imageable") && a.has_authored_value())?;
-    a.get(Time::Default)?.as_str().map(String::from)
 }
 
 /// Which way is up: `Y` unless the stage says otherwise.

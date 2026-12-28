@@ -4,6 +4,8 @@
 //! (`TfStringify`); half floats and time codes go through a C++ `ostream` at its
 //! default precision instead, which is `%g` with six significant digits.
 
+use std::fmt::Write;
+
 fn special(v: f64) -> Option<&'static str> {
     if v.is_nan() {
         Some("nan")
@@ -48,30 +50,39 @@ fn may_tie(v: f64, single: bool) -> bool {
     let bits = v.to_bits() & ((1 << 52) - 1);
     let exp = ((v.to_bits() >> 52) & 0x7ff) as i32 - 1023;
     let fraction_bits = 52 - if bits == 0 { 52 } else { bits.trailing_zeros() as i32 } - exp;
-    // An odd multiple of 2^-n has exactly n decimals.
-    let (lo, hi) = if single { (4, 24) } else { (10, 52) };
-    (lo..=hi).contains(&fraction_bits)
+    // An odd multiple of 2^-n has exactly n decimals. A tie has one digit more
+    // than the shortest text, which has at most 9 or 17.
+    let (lo, digits) = if single { (4, 11) } else { (10, 19) };
+    // Digits before the point only make ties rarer, so leave them out first.
+    fraction_bits >= lo && fraction_bits <= 52 && v.abs() < 10f64.powi(digits - fraction_bits)
 }
 
-/// Shortest round-trip text for an `f64`.
-pub fn fmt_f64(v: f64) -> String {
-    if let Some(s) = special(v) {
-        return s.into();
-    }
-    let sci = format!("{v:e}");
-    let s = if v == 0.0 || (-6..15).contains(&exponent(&sci)) { format!("{v}") } else { sci };
-    if may_tie(v, false) { ties_to_even(s, v) } else { s }
+macro_rules! shortest {
+    ($name:ident, $write:ident, $t:ty, $single:literal) => {
+        /// Shortest text that reads back as the same number.
+        pub fn $name(v: $t) -> String {
+            let mut s = String::new();
+            $write(&mut s, v);
+            s
+        }
+        /// Append the shortest text that reads back as the same number.
+        pub fn $write(out: &mut String, v: $t) {
+            let wide = v as f64;
+            if let Some(s) = special(wide) {
+                return out.push_str(s);
+            }
+            // Scientific notation starts where a C++ stream would switch.
+            let plain = v == 0.0 || (1e-6..1e15).contains(&v.abs());
+            if may_tie(wide, $single) {
+                let s = if plain { format!("{v}") } else { format!("{v:e}") };
+                return out.push_str(&ties_to_even(s, wide));
+            }
+            let _ = if plain { write!(out, "{v}") } else { write!(out, "{v:e}") };
+        }
+    };
 }
-
-/// Shortest round-trip text for an `f32`.
-pub fn fmt_f32(v: f32) -> String {
-    if let Some(s) = special(v as f64) {
-        return s.into();
-    }
-    let sci = format!("{v:e}");
-    let s = if v == 0.0 || (-6..15).contains(&exponent(&sci)) { format!("{v}") } else { sci };
-    if may_tie(v as f64, true) { ties_to_even(s, v as f64) } else { s }
-}
+shortest!(fmt_f64, write_f64, f64, false);
+shortest!(fmt_f32, write_f32, f32, true);
 
 /// C's `%g` with the default precision of six.
 pub fn fmt_g6(v: f64) -> String {

@@ -182,7 +182,7 @@ impl Geometry {
     }
 
     fn combined(&self, prim: &Prim, purposes: &[&str]) -> BBox3d {
-        let entry = self.resolve(prim, None);
+        let entry = self.resolve(prim, None, None);
         purposes.iter().filter_map(|p| entry.get(*p)).fold(BBox3d::default(), |a, b| a.combine(b))
     }
 
@@ -195,15 +195,21 @@ impl Geometry {
 
     /// `component` is the inverse world transform of the nearest component
     /// above. Boxes merge in its space, which tends to fit models tightly.
-    fn resolve(&self, prim: &Prim, component: Option<Mat4d>) -> Entry {
-        if let Some(e) = self.bounds.borrow().get(prim.path()) {
+    ///
+    /// Instances share the boxes of their prototype's prims. `inherited` is
+    /// the purpose that an instance passes on to those.
+    fn resolve(&self, prim: &Prim, component: Option<Mat4d>, inherited: Option<&str>) -> Entry {
+        let key = (prim.path().clone(), inherited.map(String::from));
+        if let Some(e) = self.bounds.borrow().get(&key) {
             return e.clone();
         }
         let inverse = |p: &Prim| self.world_transform(p).inverse().unwrap_or_default();
+        let purpose = || self.authored_purpose(prim).or(inherited.map(String::from));
         let mut out = Entry::new();
         if prim.is_a("Boundable") {
             if let Some(range) = self.extent(prim) {
-                out.insert(self.purpose(prim), BBox3d { range, matrix: Mat4d::IDENTITY });
+                let purpose = purpose().unwrap_or_else(|| self.purpose(prim));
+                out.insert(purpose, BBox3d { range, matrix: Mat4d::IDENTITY });
             }
         } else {
             let component = if is_component(prim) {
@@ -217,29 +223,37 @@ impl Geometry {
                     p.map_or(Mat4d::IDENTITY, |p| inverse(&p))
                 })
             };
+            let to_component = self.world_transform(prim) * component;
+            let shared = prim.prototype();
+            let passed = if shared.is_some() { purpose() } else { inherited.map(String::from) };
             let mut merged: BTreeMap<String, Range3d> = BTreeMap::new();
-            for c in prim.all_children() {
+            for c in shared.as_ref().unwrap_or(prim).all_children() {
                 // Untyped prims pass through; other non-geometry does not.
                 let counts = !c.is_a("Typed") || (c.is_a("Imageable") && !self.is_hidden(&c));
                 if !is_drawn(&c) || !counts {
                     continue;
                 }
-                let child = self.resolve(&c, Some(component));
+                let within = if shared.is_some() { Mat4d::IDENTITY } else { component };
+                let child = self.resolve(&c, Some(within), passed.as_deref());
                 if child.is_empty() {
                     continue;
                 }
-                let to = self.world_transform(&c) * component;
+                let to = if shared.is_some() {
+                    self.local_transform(&c).0 * to_component
+                } else {
+                    self.world_transform(&c) * component
+                };
                 for (purpose, b) in child {
                     let b = BBox3d { range: b.range, matrix: b.matrix * to };
                     merged.entry(purpose).or_default().union(&b.aligned_range());
                 }
             }
             if !merged.is_empty() {
-                let back = (self.world_transform(prim) * component).inverse().unwrap_or_default();
+                let back = to_component.inverse().unwrap_or_default();
                 out.extend(merged.into_iter().map(|(k, range)| (k, BBox3d { range, matrix: back })));
             }
         }
-        self.bounds.borrow_mut().insert(prim.path().clone(), out.clone());
+        self.bounds.borrow_mut().insert(key, out.clone());
         out
     }
 }

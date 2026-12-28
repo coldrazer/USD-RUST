@@ -1,5 +1,6 @@
 //! `oxusd`: inspect, convert and check USD files from the command line.
 
+mod bench;
 mod commands;
 mod compose;
 mod parity;
@@ -69,6 +70,7 @@ fn command() -> ExitCode {
         "check" => run(commands::check),
         "pack" => run(commands::pack),
         "compose" => compose_command(rest),
+        "bench" => bench::run(rest),
         "parity" => return parity::run(rest),
         "help" | "-h" | "--help" => Ok(USAGE.into()),
         _ => {
