@@ -61,7 +61,7 @@ pub fn join_package(pkg: &str, inner: &str) -> String {
 }
 
 fn is_package(p: &str) -> bool {
-    p.to_ascii_lowercase().ends_with(".usdz")
+    p.trim_end_matches(']').to_ascii_lowercase().ends_with(".usdz")
 }
 
 #[derive(Default)]
@@ -196,6 +196,10 @@ impl LayerStore {
     }
 
     fn load(&self, resolved: &str) -> Result<LayerData, String> {
+        let ext = resolved.trim_end_matches(']').rsplit('.').next().unwrap_or("").to_ascii_lowercase();
+        if !matches!(ext.as_str(), "usd" | "usda" | "usdc" | "usdz" | "sdf") {
+            return Err(format!("@{resolved}@: no file format for .{ext}"));
+        }
         let target = if is_package(resolved) {
             self.package_root(resolved).ok_or_else(|| format!("@{resolved}@ is not a valid package"))?
         } else {

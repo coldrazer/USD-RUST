@@ -2,8 +2,10 @@
 //! listed file and write each result to `<index>.txt`, for comparison with
 //! the same operation in the reference implementation.
 
+use oxusd_pcp::{Cache, Payloads};
 use std::path::Path;
 use std::process::ExitCode;
+use std::sync::Arc;
 
 pub fn run(args: &[String]) -> ExitCode {
     let [mode, list, out] = args else {
@@ -68,6 +70,65 @@ fn one(mode: &str, file: &str) -> Result<String, String> {
             let d = oxusd_sdf::parse_usdc(&oxusd_sdf::write_usdc(&d)).map_err(|e| e.to_string())?;
             Ok(oxusd_sdf::write_usda(&d))
         }
+        "pcp" => pcp(file),
         _ => Err(format!("unknown mode {mode}")),
     }
+}
+
+fn num(x: f64) -> String {
+    // Nine significant digits, as `%.9g` gives.
+    if x == 0.0 {
+        return "0".into();
+    }
+    let e = x.abs().log10().floor() as i32;
+    let s = format!("{:.*}", (8 - e).clamp(0, 17) as usize, x);
+    if s.contains('.') { s.trim_end_matches('0').trim_end_matches('.').into() } else { s }
+}
+
+/// Composition of every prim: contributing nodes, children, properties.
+fn pcp(file: &str) -> Result<String, String> {
+    use oxusd_sdf::Path as P;
+    let store = Arc::new(oxusd_sdf::LayerStore::default());
+    let root = store.open(file)?;
+    let base = format!("{}/", Path::new(file).parent().unwrap().display());
+    let short = |l: &oxusd_sdf::Layer| {
+        l.identifier.replace(&base, "").split(":SDF_FORMAT_ARGS:").next().unwrap().to_string()
+    };
+    let fallbacks = [("standin".to_string(), vec!["render".to_string()])].into();
+    let cache = Cache::with_options(store, &root, None, Payloads::All, fallbacks, Default::default());
+    let mut out = vec!["layers ".to_string()
+        + &cache
+            .layer_stack()
+            .layers
+            .iter()
+            .map(|l| format!("{}({},{})", short(&l.layer), num(l.offset.offset), num(l.offset.scale)))
+            .collect::<Vec<_>>()
+            .join(" ")];
+    let mut open = vec![P::root()];
+    let mut count = 0;
+    while let Some(p) = open.pop().filter(|_| count < 20000) {
+        count += 1;
+        let index = cache.prim_index(&p);
+        let mut t = p.to_string() + if index.is_instanceable() { " instance" } else { "" };
+        for n in index.nodes().iter().filter(|n| n.has_specs && n.can_contribute()) {
+            let layers: Vec<String> =
+                n.stack().layers.iter().filter(|l| l.data.has_spec(n.path())).map(|l| short(&l.layer)).collect();
+            let map: Vec<String> =
+                n.map_to_root.source_to_target().iter().map(|(a, b)| format!("{a}->{b}")).collect();
+            t += &format!("\n  {} {}<{}> {}", n.arc.name(), layers.join(","), n.path(), map.join(" "));
+            let o = n.map_to_root.offset;
+            if !o.is_identity() {
+                t += &format!(" offset={} scale={}", num(o.offset), num(o.scale));
+            }
+        }
+        let (names, banned) = index.child_names();
+        t += &format!("\n  children {}", names.join(" "));
+        if !banned.is_empty() {
+            t += &format!("\n  prohibited {}", banned.iter().cloned().collect::<Vec<_>>().join(" "));
+        }
+        t += &format!("\n  properties {}", index.property_names().join(" "));
+        out.push(t);
+        open.extend(names.iter().rev().map(|n| p.child(n.clone())));
+    }
+    Ok(out.join("\n\n") + "\n")
 }

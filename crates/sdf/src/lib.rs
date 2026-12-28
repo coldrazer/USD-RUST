@@ -5,7 +5,7 @@
 mod array_edit;
 mod codec;
 mod layer;
-mod listop;
+pub mod listop;
 mod path;
 pub mod schema;
 mod spline;
