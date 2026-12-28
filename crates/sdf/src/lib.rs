@@ -3,6 +3,7 @@
 //! Ports `pxr/usd/sdf` along with the parts of `ar`, `vt` and `ts` it rests on.
 
 mod array_edit;
+mod codec;
 mod layer;
 mod listop;
 mod path;
@@ -25,5 +26,15 @@ pub use value::{Dict, Elem, Kind, Value};
 pub mod pathexpr;
 mod usda_parse;
 mod usda_write;
+mod usdc_read;
+mod usdc_write;
 pub use usda_parse::{parse_usda, parse_value, ParseError, MAX_VERSION};
 pub use usda_write::write_usda;
+pub use usdc_read::{parse_usdc, CrateError};
+pub use usdc_write::write_usdc;
+
+mod store;
+pub mod varexpr;
+mod zip;
+pub use store::{join_package, normalize as normalize_asset_path, read_layer, split_package, LayerStore};
+pub use zip::{read_zip, write_zip, ZipEntry};

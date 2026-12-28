@@ -25,7 +25,23 @@ def usda(path):
     return layer.ExportToString()
 
 
-MODES = {"usda": usda}
+def layer(path):
+    """Any layer format, as text."""
+    opened = Sdf.Layer.OpenAsAnonymous(path)
+    if not opened:
+        raise RuntimeError("failed to open")
+    return opened.ExportToString()
+
+
+def to_usdc(path, out):
+    """Convert a text layer to binary."""
+    opened = Sdf.Layer.OpenAsAnonymous(path)
+    if not opened:
+        raise RuntimeError("failed to open")
+    opened.Export(out)
+
+
+MODES = {"usda": usda, "layer": layer}
 
 
 def main():
@@ -35,8 +51,13 @@ def main():
     os.dup2(os.open(os.devnull, os.O_WRONLY), 2)
     for i, path in enumerate(open(listing).read().splitlines()):
         try:
+            if mode == "to-usdc":
+                to_usdc(path, os.path.join(out, "%d.usdc" % i))
+                continue
             text = MODES[mode](path)
         except Exception as e:  # noqa: BLE001 - any failure is a result here
+            if mode == "to-usdc":
+                continue
             text = "ERROR %s\n" % str(e).replace("\n", " ")
         with open(os.path.join(out, "%d.txt" % i), "w", errors="surrogateescape", newline="") as f:
             f.write(text)

@@ -369,7 +369,11 @@ impl Spline {
             }
         }
         let inner_loop = if modes & 0x40 != 0 {
-            Some([r.f64()?, r.f64()?, r.f64()?, r.f64()?, r.f64()?])
+            // The counts are 32-bit integers on disk. (The C++ this was ported
+            // from reads doubles here, which does not match released files.)
+            let (a, b) = (r.f64()?, r.f64()?);
+            let (pre, post) = (r.u32()? as i32, r.u32()? as i32);
+            Some([a, b, pre as f64, post as f64, r.f64()?])
         } else {
             None
         };

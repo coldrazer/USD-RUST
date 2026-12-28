@@ -20,6 +20,15 @@ pub fn run(args: &[String]) -> ExitCode {
             let work = || loop {
                 let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                 let Some(f) = files.get(i) else { return };
+                if mode == "to-usdc" {
+                    // Leave binary files for the reference to read back.
+                    let d = std::fs::read(f).ok().and_then(|b| oxusd_sdf::parse_usda(&b).ok());
+                    if let Some(d) = d {
+                        let path = Path::new(out).join(format!("{i}.usdc"));
+                        std::fs::write(path, oxusd_sdf::write_usdc(&d)).expect("write result");
+                    }
+                    continue;
+                }
                 let r = std::panic::catch_unwind(|| one(mode, f));
                 let text = match r {
                     Ok(Ok(t)) => t,
@@ -39,6 +48,24 @@ fn one(mode: &str, file: &str) -> Result<String, String> {
     match mode {
         "usda" => {
             let d = oxusd_sdf::parse_usda(&bytes).map_err(|e| e.to_string())?;
+            Ok(oxusd_sdf::write_usda(&d))
+        }
+        // Read a layer in either format.
+        "layer" => {
+            let d = if file.ends_with(".usdz") {
+                let store = oxusd_sdf::LayerStore::default();
+                (*store.open(file)?.data()).clone()
+            } else if bytes.starts_with(b"PXR-USDC") {
+                oxusd_sdf::parse_usdc(&bytes).map_err(|e| e.to_string())?
+            } else {
+                oxusd_sdf::parse_usda(&bytes).map_err(|e| e.to_string())?
+            };
+            Ok(oxusd_sdf::write_usda(&d))
+        }
+        // Text to binary and back to text.
+        "roundtrip" => {
+            let d = oxusd_sdf::parse_usda(&bytes).map_err(|e| e.to_string())?;
+            let d = oxusd_sdf::parse_usdc(&oxusd_sdf::write_usdc(&d)).map_err(|e| e.to_string())?;
             Ok(oxusd_sdf::write_usda(&d))
         }
         _ => Err(format!("unknown mode {mode}")),
