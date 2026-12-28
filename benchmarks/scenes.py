@@ -114,6 +114,7 @@ def main():
         ("animation", animation),
         ("building", building),
         ("city", lambda f: city(f, 2000, False)),
+        *[("city_%d" % n, lambda f, n=n: city(f, n, False)) for n in (500, 1000, 4000, 8000)],
         ("instances", lambda f: city(f, 20000, True)),
     ):
         path = os.path.join(out, name + ".usda")

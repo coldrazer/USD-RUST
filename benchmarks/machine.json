@@ -1,0 +1,7 @@
+{
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cores": 2,
+  "system": "Linux",
+  "usd-core": "26.11",
+  "rust": "1.100.1"
+}

@@ -1,0 +1,239 @@
+check,file,result,cause
+Read and rewrite .usda,pxr/usd/sdf/testenv/testSdfParsing.testenv/220_splines.usda,Different answer,Spline loops written the 27.02 way
+Read and rewrite .usda,pxr/usd/sdf/testenv/testSdfParsing.testenv/224_spline_post_shaping_with_comment.usda,Different answer,Spline loops written the 27.02 way
+Read and rewrite .usda,pxr/usd/sdf/testenv/testSdfParsing.testenv/225_multiline_with_SplineKnotParamList.usda,Different answer,Spline loops written the 27.02 way
+Read and rewrite .usda,pxr/usd/sdf/testenv/testSdfParsing.testenv/226_version_1.1.usda,Different answer,Spline loops written the 27.02 way
+Read and rewrite .usda,pxr/usd/sdf/testenv/testSdfParsing.testenv/234_target_and_connection_paths.usda,Only Pixar's build refuses it,Newer syntax that Pixar's 26.11 release refuses
+Read and rewrite .usda,pxr/usd/sdf/testenv/testSdfParsing.testenv/baseline/234_target_and_connection_paths.usda,Only Pixar's build refuses it,Newer syntax that Pixar's 26.11 release refuses
+Read and rewrite .usda,pxr/usd/usd/testenv/testUsdTimeValueAuthoring/timeCodes/root.usda,Different answer,Other
+Read and rewrite .usda,pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLShadeMaterial/coloredCubes.usda,Different answer,Other
+Read .usdc that Pixar's build wrote,pxr/usd/sdf/testenv/testSdfParsing.testenv/220_splines.usda,Different answer,Spline loops written the 27.02 way
+Read .usdc that Pixar's build wrote,pxr/usd/sdf/testenv/testSdfParsing.testenv/224_spline_post_shaping_with_comment.usda,Different answer,Spline loops written the 27.02 way
+Read .usdc that Pixar's build wrote,pxr/usd/sdf/testenv/testSdfParsing.testenv/225_multiline_with_SplineKnotParamList.usda,Different answer,Spline loops written the 27.02 way
+Read .usdc that Pixar's build wrote,pxr/usd/sdf/testenv/testSdfParsing.testenv/226_version_1.1.usda,Different answer,Spline loops written the 27.02 way
+Read .usdc that Pixar's build wrote,pxr/usd/usd/testenv/testUsdTimeValueAuthoring/timeCodes/root.usda,Different answer,Other
+Pixar's build reads .usdc written here,pxr/usd/sdf/testenv/testSdfParsing.testenv/127_varyingRelationship.usda,Different answer,Value that Pixar's binary format cannot hold
+Pixar's build reads .usdc written here,pxr/usd/sdf/testenv/testSdfParsing.testenv/185_namespaced_properties.usda,Different answer,Value that Pixar's binary format cannot hold
+Pixar's build reads .usdc written here,pxr/usd/sdf/testenv/testSdfParsing.testenv/220_splines.usda,Different answer,Spline loops written the 27.02 way
+Pixar's build reads .usdc written here,pxr/usd/sdf/testenv/testSdfParsing.testenv/224_spline_post_shaping_with_comment.usda,Different answer,Spline loops written the 27.02 way
+Pixar's build reads .usdc written here,pxr/usd/sdf/testenv/testSdfParsing.testenv/225_multiline_with_SplineKnotParamList.usda,Different answer,Spline loops written the 27.02 way
+Pixar's build reads .usdc written here,pxr/usd/sdf/testenv/testSdfParsing.testenv/226_version_1.1.usda,Different answer,Spline loops written the 27.02 way
+Pixar's build reads .usdc written here,pxr/usd/sdf/testenv/testSdfParsing.testenv/234_target_and_connection_paths.usda,Only Pixar's build refuses it,Newer syntax that Pixar's 26.11 release refuses
+Pixar's build reads .usdc written here,pxr/usd/sdf/testenv/testSdfParsing.testenv/88_attribute_displayUnit.usda,Different answer,Value that Pixar's binary format cannot hold
+Pixar's build reads .usdc written here,pxr/usd/sdf/testenv/testSdfParsing.testenv/baseline/127_varyingRelationship.usda,Different answer,Value that Pixar's binary format cannot hold
+Pixar's build reads .usdc written here,pxr/usd/sdf/testenv/testSdfParsing.testenv/baseline/185_namespaced_properties.usda,Different answer,Value that Pixar's binary format cannot hold
+Pixar's build reads .usdc written here,pxr/usd/sdf/testenv/testSdfParsing.testenv/baseline/234_target_and_connection_paths.usda,Only Pixar's build refuses it,Newer syntax that Pixar's 26.11 release refuses
+Pixar's build reads .usdc written here,pxr/usd/sdf/testenv/testSdfParsing.testenv/baseline/88_attribute_displayUnit.usda,Different answer,Value that Pixar's binary format cannot hold
+Pixar's build reads .usdc written here,pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLShadeMaterial/coloredCubes.usda,Different answer,Value that Pixar's binary format cannot hold
+Pixar's build reads .usdz written here,pxr/usd/sdf/testenv/testSdfParsing.testenv/127_varyingRelationship.usda,Different answer,Value that Pixar's binary format cannot hold
+Pixar's build reads .usdz written here,pxr/usd/sdf/testenv/testSdfParsing.testenv/185_namespaced_properties.usda,Different answer,Value that Pixar's binary format cannot hold
+Pixar's build reads .usdz written here,pxr/usd/sdf/testenv/testSdfParsing.testenv/220_splines.usda,Different answer,Spline loops written the 27.02 way
+Pixar's build reads .usdz written here,pxr/usd/sdf/testenv/testSdfParsing.testenv/224_spline_post_shaping_with_comment.usda,Different answer,Spline loops written the 27.02 way
+Pixar's build reads .usdz written here,pxr/usd/sdf/testenv/testSdfParsing.testenv/225_multiline_with_SplineKnotParamList.usda,Different answer,Spline loops written the 27.02 way
+Pixar's build reads .usdz written here,pxr/usd/sdf/testenv/testSdfParsing.testenv/226_version_1.1.usda,Different answer,Spline loops written the 27.02 way
+Pixar's build reads .usdz written here,pxr/usd/sdf/testenv/testSdfParsing.testenv/234_target_and_connection_paths.usda,Only Pixar's build refuses it,Newer syntax that Pixar's 26.11 release refuses
+Pixar's build reads .usdz written here,pxr/usd/sdf/testenv/testSdfParsing.testenv/88_attribute_displayUnit.usda,Different answer,Value that Pixar's binary format cannot hold
+Pixar's build reads .usdz written here,pxr/usd/sdf/testenv/testSdfParsing.testenv/baseline/127_varyingRelationship.usda,Different answer,Value that Pixar's binary format cannot hold
+Pixar's build reads .usdz written here,pxr/usd/sdf/testenv/testSdfParsing.testenv/baseline/185_namespaced_properties.usda,Different answer,Value that Pixar's binary format cannot hold
+Pixar's build reads .usdz written here,pxr/usd/sdf/testenv/testSdfParsing.testenv/baseline/234_target_and_connection_paths.usda,Only Pixar's build refuses it,Newer syntax that Pixar's 26.11 release refuses
+Pixar's build reads .usdz written here,pxr/usd/sdf/testenv/testSdfParsing.testenv/baseline/88_attribute_displayUnit.usda,Different answer,Value that Pixar's binary format cannot hold
+Pixar's build reads .usdz written here,pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLShadeMaterial/coloredCubes.usda,Different answer,Value that Pixar's binary format cannot hold
+Compose every prim,pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/ancestral_classes/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Compose every prim,pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/ancestral_duplicate_specializes/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Compose every prim,pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/ancestral_duplicates/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Compose every prim,pxr/usd/pcp/testenv/testPcpMuseum_BasicInstancing.testenv/BasicInstancing/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Compose every prim,pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndAncestralClasses.testenv/InstancingAndAncestralClasses/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Compose every prim,pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndAncestralDuplicates.testenv/InstancingAndAncestralDuplicates/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Compose every prim,pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndArcsBeneathInstances.testenv/InstancingAndArcsBeneathInstances/nested.usda,Different answer,Composition or instancing rules newer than 26.11
+Compose every prim,pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndArcsBeneathInstances.testenv/InstancingAndArcsBeneathInstances/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Compose every prim,pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndArcsBeneathInstances.testenv/InstancingAndArcsBeneathInstances/set.usda,Different answer,Composition or instancing rules newer than 26.11
+Compose every prim,pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndArcsBeneathInstances.testenv/InstancingAndArcsBeneathInstances/set_deinst.usda,Different answer,Composition or instancing rules newer than 26.11
+Compose every prim,pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndDeinstancedAncestors.testenv/InstancingAndDeinstancedAncestors/mid.usda,Different answer,Composition or instancing rules newer than 26.11
+Compose every prim,pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndDeinstancedAncestors.testenv/InstancingAndDeinstancedAncestors/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Compose every prim,pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndDeinstancedAncestors.testenv/InstancingAndDeinstancedAncestors/viaMid.usda,Different answer,Composition or instancing rules newer than 26.11
+Compose every prim,pxr/usd/pcp/testenv/testPcpMuseum_SpecializesAndAncestralArcs6.testenv/SpecializesAndAncestralArcs6/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Compose every prim,pxr/usd/pcp/testenv/testPcpMuseum_SpecializesAndAncestralArcs7.testenv/SpecializesAndAncestralArcs7/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Compose every prim,pxr/usd/pcp/testenv/testPcpMuseum_SpecializesAndCulledAncestors.testenv/SpecializesAndCulledAncestors/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Compose every prim,pxr/usd/pcp/testenv/testPcpMuseum_SpecializesAndDuplicateArcs2.testenv/SpecializesAndDuplicateArcs2/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Compose every prim,pxr/usd/pcp/testenv/testPcpMuseum_SpecializesAndDuplicateArcs3.testenv/SpecializesAndDuplicateArcs3/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Compose every prim,pxr/usd/pcp/testenv/testPcpMuseum_SpecializesAndPropagatedClasses.testenv/SpecializesAndPropagatedClasses/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Compose every prim,pxr/usd/pcp/testenv/testPcpMuseum_TrickyNestedRelocatesAndInherits2.testenv/TrickyNestedRelocatesAndInherits2/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Compose every prim,pxr/usd/pcp/testenv/testPcpMuseum_TrickySpookyInherits.testenv/TrickySpookyInherits/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Compose every prim,pxr/usd/pcp/testenv/testPcpRegressionBugs_bug92955.testenv/bug92955/root.usda,Different answer,Other
+Compose every prim,pxr/usd/sdf/testenv/testSdfParsing.testenv/234_target_and_connection_paths.usda,Only Pixar's build refuses it,Newer syntax that Pixar's 26.11 release refuses
+Compose every prim,pxr/usd/sdf/testenv/testSdfParsing.testenv/baseline/234_target_and_connection_paths.usda,Only Pixar's build refuses it,Newer syntax that Pixar's 26.11 release refuses
+Compose every prim,pxr/usd/usd/testenv/testUsdInstancing/arcs_beneath_instances/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Compose every prim,pxr/usd/sdf/testenv/testSdfUsdcMalformed/bad_moderate_oversize.usdc,Only USD-RUST refuses it,"Corrupt file, refused when opened instead of when read"
+Compose every prim,pxr/usd/sdf/testenv/testSdfUsdcMalformed/bad_overflow_size.usdc,Only USD-RUST refuses it,"Corrupt file, refused when opened instead of when read"
+Compose every prim,pxr/usd/sdf/testenv/testSdfUsdcMalformed/bad_oversize_zerocopy.usdc,Only USD-RUST refuses it,"Corrupt file, refused when opened instead of when read"
+Compose every prim,pxr/usd/sdf/testenv/testSdfUsdcMalformed/bad_str_oversize.usdc,Only USD-RUST refuses it,"Corrupt file, refused when opened instead of when read"
+Flatten,pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/ancestral_duplicate_specializes/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Flatten,pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/ancestral_duplicates/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Flatten,pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/internal_reference/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Flatten,pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/relocates/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Flatten,pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/repeated_internal_reference/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Flatten,pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/root_layer_stack_classes/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Flatten,pxr/usd/pcp/testenv/testPcpMuseum_BasicInstancing.testenv/BasicInstancing/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Flatten,pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndAncestralClasses.testenv/InstancingAndAncestralClasses/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Flatten,pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndAncestralDuplicates.testenv/InstancingAndAncestralDuplicates/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Flatten,pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndArcsBeneathInstances.testenv/InstancingAndArcsBeneathInstances/nested.usda,Different answer,Composition or instancing rules newer than 26.11
+Flatten,pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndArcsBeneathInstances.testenv/InstancingAndArcsBeneathInstances/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Flatten,pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndArcsBeneathInstances.testenv/InstancingAndArcsBeneathInstances/set.usda,Different answer,Composition or instancing rules newer than 26.11
+Flatten,pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndArcsBeneathInstances.testenv/InstancingAndArcsBeneathInstances/set_deinst.usda,Different answer,Composition or instancing rules newer than 26.11
+Flatten,pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndDeinstancedAncestors.testenv/InstancingAndDeinstancedAncestors/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Flatten,pxr/usd/pcp/testenv/testPcpMuseum_SpecializesAndAncestralArcs7.testenv/SpecializesAndAncestralArcs7/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Flatten,pxr/usd/pcp/testenv/testPcpMuseum_SpecializesAndCulledAncestors.testenv/SpecializesAndCulledAncestors/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Flatten,pxr/usd/pcp/testenv/testPcpMuseum_SpecializesAndDuplicateArcs2.testenv/SpecializesAndDuplicateArcs2/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Flatten,pxr/usd/pcp/testenv/testPcpMuseum_SpecializesAndDuplicateArcs3.testenv/SpecializesAndDuplicateArcs3/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Flatten,pxr/usd/pcp/testenv/testPcpMuseum_SpecializesAndPropagatedClasses.testenv/SpecializesAndPropagatedClasses/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Flatten,pxr/usd/pcp/testenv/testPcpMuseum_TrickyNestedRelocatesAndInherits2.testenv/TrickyNestedRelocatesAndInherits2/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Flatten,pxr/usd/sdf/testenv/testSdfParsing.testenv/220_splines.usda,Different answer,Spline loops written the 27.02 way
+Flatten,pxr/usd/sdf/testenv/testSdfParsing.testenv/224_spline_post_shaping_with_comment.usda,Different answer,Spline loops written the 27.02 way
+Flatten,pxr/usd/sdf/testenv/testSdfParsing.testenv/225_multiline_with_SplineKnotParamList.usda,Different answer,Spline loops written the 27.02 way
+Flatten,pxr/usd/sdf/testenv/testSdfParsing.testenv/226_version_1.1.usda,Different answer,Spline loops written the 27.02 way
+Flatten,pxr/usd/sdf/testenv/testSdfParsing.testenv/227_arrayEdits.usda,Different answer,Other
+Flatten,pxr/usd/sdf/testenv/testSdfParsing.testenv/234_target_and_connection_paths.usda,Only Pixar's build refuses it,Newer syntax that Pixar's 26.11 release refuses
+Flatten,pxr/usd/sdf/testenv/testSdfParsing.testenv/baseline/227_arrayEdits.usda,Different answer,Other
+Flatten,pxr/usd/sdf/testenv/testSdfParsing.testenv/baseline/234_target_and_connection_paths.usda,Only Pixar's build refuses it,Newer syntax that Pixar's 26.11 release refuses
+Flatten,pxr/usd/usd/testenv/testUsdInstancing/arcs_beneath_instances/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Flatten,pxr/usd/usd/testenv/testUsdInstancing/proxy_targets/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Flatten,pxr/usd/usd/testenv/testUsdInstancing/proxy_targets_root_class/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Flatten,pxr/usd/usd/testenv/testUsdInstancing/subroot_refs/root.usda,Different answer,Composition or instancing rules newer than 26.11
+Flatten,pxr/usd/usd/testenv/testUsdInstancingCpp.testenv/secondRoot.usda,Different answer,Prototypes numbered in another order
+Flatten,pxr/usd/usd/testenv/testUsdInstancingCpp.testenv/thirdRoot.usda,Different answer,Prototypes numbered in another order
+Flatten,pxr/usd/usd/testenv/testUsdLoadUnloadDeepNestedInstancing.testenv/Earth.usd,Different answer,Prototypes numbered in another order
+Flatten,pxr/usd/usd/testenv/testUsdLoadUnloadDeepNestedInstancing.testenv/Mountain.usd,Different answer,Prototypes numbered in another order
+Flatten,pxr/usd/usd/testenv/testUsdLoadUnloadDeepNestedInstancing.testenv/Rocks.usd,Different answer,Prototypes numbered in another order
+Flatten,pxr/usd/usd/testenv/testUsdValueClips/dataFormat/root.usda,Different answer,Splines in value clips (known gap)
+Flatten,pxr/usd/usd/testenv/testUsdValueClips/layerOffsets/ref2.usda,Different answer,Splines in value clips (known gap)
+Flatten,pxr/usd/usd/testenv/testUsdValueClips/layerOffsets/root.usda,Different answer,Splines in value clips (known gap)
+Flatten,pxr/usd/usd/testenv/testUsdValueClips/layerOffsets/root_sublayer.usda,Different answer,Splines in value clips (known gap)
+Flatten,pxr/usd/usd/testenv/testUsdValueClips/multiclipSpline/root.usda,Only Pixar's build refuses it,Splines in value clips (known gap)
+Flatten,pxr/usd/usd/testenv/testUsdValueClips/singleclip/root.usda,Different answer,Splines in value clips (known gap)
+Flatten,pxr/usd/usd/testenv/testUsdValueClips/timeCodeTiming/root.usda,Different answer,Splines in value clips (known gap)
+Flatten,pxr/usd/usd/testenv/testUsdValueClips/timingSpline/root.usda,Different answer,Splines in value clips (known gap)
+Flatten,pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLExpressionEvaluatingSceneIndex/chemistry.usda,Different answer,Prototypes numbered in another order
+Flatten,pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLInstancingWithMaterials/ni_ni_material_binding_resolution_3.usda,Different answer,Other
+Flatten,pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLNativeImplicits/niCapsules.usda,Different answer,Prototypes numbered in another order
+Flatten,pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLNativeImplicits/niConicalFrustums.usda,Different answer,Prototypes numbered in another order
+Flatten,pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLPickAndHighlight/instance.usda,Different answer,Prototypes numbered in another order
+Flatten,pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLShadeMaterial/coloredCubes.usda,Different answer,Other
+"Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/ancestral_duplicate_specializes/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/internal_reference/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/relocates/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/root_layer_stack_classes/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpMuseum_BasicInstancing.testenv/BasicInstancing/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndAncestralClasses.testenv/InstancingAndAncestralClasses/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndAncestralDuplicates.testenv/InstancingAndAncestralDuplicates/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndArcsBeneathInstances.testenv/InstancingAndArcsBeneathInstances/nested.usda,Different answer,Composition or instancing rules newer than 26.11
+"Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndArcsBeneathInstances.testenv/InstancingAndArcsBeneathInstances/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndArcsBeneathInstances.testenv/InstancingAndArcsBeneathInstances/set.usda,Different answer,Composition or instancing rules newer than 26.11
+"Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndArcsBeneathInstances.testenv/InstancingAndArcsBeneathInstances/set_deinst.usda,Different answer,Composition or instancing rules newer than 26.11
+"Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndDeinstancedAncestors.testenv/InstancingAndDeinstancedAncestors/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpMuseum_SpecializesAndAncestralArcs7.testenv/SpecializesAndAncestralArcs7/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpMuseum_SpecializesAndCulledAncestors.testenv/SpecializesAndCulledAncestors/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpMuseum_SpecializesAndDuplicateArcs2.testenv/SpecializesAndDuplicateArcs2/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpMuseum_SpecializesAndDuplicateArcs3.testenv/SpecializesAndDuplicateArcs3/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpMuseum_SpecializesAndPropagatedClasses.testenv/SpecializesAndPropagatedClasses/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpMuseum_TrickyNestedRelocatesAndInherits2.testenv/TrickyNestedRelocatesAndInherits2/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Query a stage: types, metadata, values",pxr/usd/sdf/testenv/testSdfParsing.testenv/227_arrayEdits.usda,Different answer,The comparison script could not record Pixar's value
+"Query a stage: types, metadata, values",pxr/usd/sdf/testenv/testSdfParsing.testenv/234_target_and_connection_paths.usda,Only Pixar's build refuses it,Newer syntax that Pixar's 26.11 release refuses
+"Query a stage: types, metadata, values",pxr/usd/sdf/testenv/testSdfParsing.testenv/46_weirdStringContent.usda,Different answer,Other
+"Query a stage: types, metadata, values",pxr/usd/sdf/testenv/testSdfParsing.testenv/baseline/227_arrayEdits.usda,Different answer,The comparison script could not record Pixar's value
+"Query a stage: types, metadata, values",pxr/usd/sdf/testenv/testSdfParsing.testenv/baseline/234_target_and_connection_paths.usda,Only Pixar's build refuses it,Newer syntax that Pixar's 26.11 release refuses
+"Query a stage: types, metadata, values",pxr/usd/sdf/testenv/testSdfParsing.testenv/baseline/46_weirdStringContent.usda,Different answer,Other
+"Query a stage: types, metadata, values",pxr/usd/usd/testenv/testUsdInstancing/arcs_beneath_instances/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Query a stage: types, metadata, values",pxr/usd/usd/testenv/testUsdInstancing/proxy_targets_root_class/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Query a stage: types, metadata, values",pxr/usd/usd/testenv/testUsdMetadata/assetPathsWithExpressions/root.usda,Different answer,Shows an asset path's value instead of its expression
+"Query a stage: types, metadata, values",pxr/usd/usd/testenv/testUsdValueClips/dataFormat/root.usda,Different answer,Splines in value clips (known gap)
+"Query a stage: types, metadata, values",pxr/usd/usd/testenv/testUsdValueClips/multiclip/root.usda,Different answer,Splines in value clips (known gap)
+"Query a stage: types, metadata, values",pxr/usd/usd/testenv/testUsdValueClips/multiclipSpline/root.usda,Different answer,Splines in value clips (known gap)
+"Query a stage: types, metadata, values",pxr/usd/usd/testenv/testUsdValueClips/timingSpline/root.usda,Different answer,Splines in value clips (known gap)
+"Query a stage: types, metadata, values",pxr/usd/usdGeom/testenv/testUsdGeomExtentTransform/testPointInstancer.usda,Different answer,The comparison script could not record Pixar's value
+"Query a stage: types, metadata, values",pxr/usd/usdMtlx/testenv/testUsdMtlxFileFormat.testenv/baseline/FlatColorspace.usda,Different answer,Schemas differ between versions
+"Query a stage: types, metadata, values",pxr/usd/usdMtlx/testenv/testUsdMtlxFileFormat.testenv/baseline/GraphlessNodes.usda,Different answer,Schemas differ between versions
+"Query a stage: types, metadata, values",pxr/usd/usdMtlx/testenv/testUsdMtlxFileFormat.testenv/baseline/Include.usda,Different answer,Schemas differ between versions
+"Query a stage: types, metadata, values",pxr/usd/usdMtlx/testenv/testUsdMtlxFileFormat.testenv/baseline/Include_From_Usdz.usda,Different answer,Schemas differ between versions
+"Query a stage: types, metadata, values",pxr/usd/usdMtlx/testenv/testUsdMtlxFileFormat.testenv/baseline/LocalCustomNodes.usda,Different answer,Schemas differ between versions
+"Query a stage: types, metadata, values",pxr/usd/usdMtlx/testenv/testUsdMtlxFileFormat.testenv/baseline/Looks.usda,Different answer,Schemas differ between versions
+"Query a stage: types, metadata, values",pxr/usd/usdMtlx/testenv/testUsdMtlxFileFormat.testenv/baseline/usd_preview_surface_gold.usda,Different answer,Schemas differ between versions
+"Query a stage: types, metadata, values",pxr/usd/usdUtils/testenv/testUsdUtilsAssetLocalization/variableExpressions/root.usda,Different answer,Shows an asset path's value instead of its expression
+"Query a stage: types, metadata, values",pxr/usd/usdUtils/testenv/testUsdUtilsDependencies/computeAllDependenciesVariableExpressions/compose_pay.usda,Different answer,Shows an asset path's value instead of its expression
+"Query a stage: types, metadata, values",pxr/usd/usdUtils/testenv/testUsdUtilsDependencies/computeAllDependenciesVariableExpressions/root.usda,Different answer,Shows an asset path's value instead of its expression
+"Query a stage: types, metadata, values",pxr/usd/usdUtils/testenv/testUsdUtilsDependencies/computeAllDependenciesVariableExpressions/sub.usda,Different answer,Shows an asset path's value instead of its expression
+"Query a stage: types, metadata, values",pxr/usd/usdUtils/testenv/testUsdUtilsUserProcessingFunc/variableExpressions/root.usda,Different answer,Shows an asset path's value instead of its expression
+"Query a stage: types, metadata, values",pxr/usdImaging/bin/testusdview/testenv/testUsdviewSelectionHighlighting/test.usda,Different answer,The comparison script could not record Pixar's value
+"Query a stage: types, metadata, values",pxr/usdImaging/usdImaging/testenv/testUsdImagingHdMtlx/atan2Node.usda,Different answer,Schemas differ between versions
+"Query a stage: types, metadata, values",pxr/usdImaging/usdImaging/testenv/testUsdImagingHdMtlx/switchNode.usda,Different answer,Schemas differ between versions
+"Query a stage: types, metadata, values",pxr/usdImaging/usdImaging/testenv/testUsdImagingHdMtlx/withMtlxVersion.usda,Different answer,Schemas differ between versions
+"Query a stage: types, metadata, values",pxr/usdImaging/usdImaging/testenv/testUsdImagingMaterialAdapter/model.usda,Different answer,Schemas differ between versions
+"Query a stage: types, metadata, values",pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLInstancingWithMaterials/ni_ni_material_binding_resolution_3.usda,Different answer,Other
+"Query a stage: types, metadata, values",pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLMaterialXBasic/mxNormalMap.usda,Different answer,Schemas differ between versions
+"Query a stage: types, metadata, values",pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLPointInstancer/ni_pi_xform.usda,Different answer,The comparison script could not record Pixar's value
+"Query a stage: types, metadata, values",pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLPointInstancer/pi_pi_xform.usda,Different answer,The comparison script could not record Pixar's value
+"Query a stage: types, metadata, values",pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLShadeBool/shadebool.usda,Different answer,The comparison script could not record Pixar's value
+"Query a stage: types, metadata, values",pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLShadeMaterial/coloredCubes.usda,Different answer,The comparison script could not record Pixar's value
+"Query a stage: types, metadata, values",pxr/usdImaging/usdSkelImaging/testenv/testUsdSkelImagingInstancedAnimationSources/blendShapeOrder.usda,Different answer,Other
+"Query a stage: types, metadata, values",pxr/usdImaging/usdSkelImaging/testenv/testUsdSkelImagingInstancedAnimationSources/scene.usda,Different answer,Other
+"Query a stage: types, metadata, values",pxr/usd/sdf/testenv/testSdfUsdcMalformed/bad_moderate_oversize.usdc,Only USD-RUST refuses it,"Corrupt file, refused when opened instead of when read"
+"Query a stage: types, metadata, values",pxr/usd/sdf/testenv/testSdfUsdcMalformed/bad_overflow_size.usdc,Only USD-RUST refuses it,"Corrupt file, refused when opened instead of when read"
+"Query a stage: types, metadata, values",pxr/usd/sdf/testenv/testSdfUsdcMalformed/bad_oversize_zerocopy.usdc,Only USD-RUST refuses it,"Corrupt file, refused when opened instead of when read"
+"Query a stage: types, metadata, values",pxr/usd/sdf/testenv/testSdfUsdcMalformed/bad_str_oversize.usdc,Only USD-RUST refuses it,"Corrupt file, refused when opened instead of when read"
+"Geometry: transforms, bounds, primvars",pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/ancestral_classes/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Geometry: transforms, bounds, primvars",pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/ancestral_duplicate_specializes/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Geometry: transforms, bounds, primvars",pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/root_layer_stack_classes/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Geometry: transforms, bounds, primvars",pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndAncestralClasses.testenv/InstancingAndAncestralClasses/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Geometry: transforms, bounds, primvars",pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndArcsBeneathInstances.testenv/InstancingAndArcsBeneathInstances/nested.usda,Different answer,Composition or instancing rules newer than 26.11
+"Geometry: transforms, bounds, primvars",pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndArcsBeneathInstances.testenv/InstancingAndArcsBeneathInstances/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Geometry: transforms, bounds, primvars",pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndArcsBeneathInstances.testenv/InstancingAndArcsBeneathInstances/set.usda,Different answer,Composition or instancing rules newer than 26.11
+"Geometry: transforms, bounds, primvars",pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndArcsBeneathInstances.testenv/InstancingAndArcsBeneathInstances/set_deinst.usda,Different answer,Composition or instancing rules newer than 26.11
+"Geometry: transforms, bounds, primvars",pxr/usd/pcp/testenv/testPcpMuseum_SpecializesAndCulledAncestors.testenv/SpecializesAndCulledAncestors/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Geometry: transforms, bounds, primvars",pxr/usd/pcp/testenv/testPcpMuseum_SpecializesAndDuplicateArcs2.testenv/SpecializesAndDuplicateArcs2/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Geometry: transforms, bounds, primvars",pxr/usd/pcp/testenv/testPcpMuseum_SpecializesAndDuplicateArcs3.testenv/SpecializesAndDuplicateArcs3/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Geometry: transforms, bounds, primvars",pxr/usd/pcp/testenv/testPcpMuseum_SpecializesAndPropagatedClasses.testenv/SpecializesAndPropagatedClasses/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Geometry: transforms, bounds, primvars",pxr/usd/sdf/testenv/testSdfParsing.testenv/234_target_and_connection_paths.usda,Only Pixar's build refuses it,Newer syntax that Pixar's 26.11 release refuses
+"Geometry: transforms, bounds, primvars",pxr/usd/sdf/testenv/testSdfParsing.testenv/baseline/234_target_and_connection_paths.usda,Only Pixar's build refuses it,Newer syntax that Pixar's 26.11 release refuses
+"Geometry: transforms, bounds, primvars",pxr/usd/usd/testenv/testUsdInstancing/arcs_beneath_instances/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Geometry: transforms, bounds, primvars",pxr/usd/usd/testenv/testUsdResolveTarget.testenv/resolveTarget/ref.usda,Different answer,Other
+"Geometry: transforms, bounds, primvars",pxr/usd/usd/testenv/testUsdResolveTarget.testenv/resolveTarget/ref_sub2.usda,Different answer,Other
+"Geometry: transforms, bounds, primvars",pxr/usd/usd/testenv/testUsdResolveTarget.testenv/resolveTarget/root.usda,Different answer,Other
+"Geometry: transforms, bounds, primvars",pxr/usd/usdSkel/doxygen/skinnedArm.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usd/usdSkel/testenv/testUsdSkelBakeSkinning/baseline/dqs.baked.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usd/usdSkel/testenv/testUsdSkelBakeSkinning/baseline/dqs.bakedInterval.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usd/usdSkel/testenv/testUsdSkelBakeSkinning/baseline/lbs.baked.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usd/usdSkel/testenv/testUsdSkelBakeSkinning/baseline/lbs.bakedInterval.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usd/usdSkel/testenv/testUsdSkelBakeSkinning/blendshapes.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usd/usdSkel/testenv/testUsdSkelBakeSkinning/blendshapesWithNormals.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usd/usdSkel/testenv/testUsdSkelBakeSkinning/dqs.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usd/usdSkel/testenv/testUsdSkelBakeSkinning/lbs.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usd/usdSkel/testenv/testUsdSkelCache/populate.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usd/usdSkel/testenv/testUsdSkelRoot/baseline/root.computedExtents.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usd/usdSkel/testenv/testUsdSkelRoot/root.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usd/usdSkel/testenv/testUsdSkelSkinningQuery/jointInfluences.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usdImaging/bin/testusdview/testenv/testUsdviewInfGeom/infGeom.usda,Different answer,Other
+"Geometry: transforms, bounds, primvars",pxr/usdImaging/bin/testusdview/testenv/testUsdviewInstancingEdits/usd-11280/skel_1.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usdImaging/bin/testusdview/testenv/testUsdviewInstancingEdits/usd-11280/skel_2.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usdImaging/bin/testusdview/testenv/testUsdviewSkinning/arm.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLSkelSkinning/test_dqs.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLSkelSkinning/test_lbs.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLSkeleton/skeleton.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLSkeleton/skeleton_empty_animation.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLUsdSkel/arm.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLUsdSkel/arm_baked.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLUsdSkel/twoBends.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLVelocityMotion/scene.usda,Different answer,Instancer velocities (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLVelocityMotion/scene48.usda,Different answer,Instancer velocities (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usdImaging/usdSkelImaging/testenv/testUsdSkelImagingChanges/animation.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usdImaging/usdSkelImaging/testenv/testUsdSkelImagingChanges/boundMaterial.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usdImaging/usdSkelImaging/testenv/testUsdSkelImagingChanges/skinning.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usdImaging/usdSkelImaging/testenv/testUsdSkelImagingComputations/model.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usdImaging/usdSkelImaging/testenv/testUsdSkelImagingInstancedAnimationSources/blendShapeOrder.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usdImaging/usdSkelImaging/testenv/testUsdSkelImagingInstancedAnimationSources/rig.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usdImaging/usdSkelImaging/testenv/testUsdSkelImagingInstancedAnimationSources/scene.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usdImaging/usdSkelImaging/testenv/testUsdSkelImagingNiAggregationNonDescendantPaths/skelSibling.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usdImaging/usdSkelImaging/testenv/testUsdSkelImagingNiAggregationNonDescendantPaths/skelSiblingNegative.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usdValidation/bin/usdchecker/testenv/testUsdChecker/clean/cleanSkelBindingAPIApplied.usda,Different answer,Skeleton bounds (known gap)
+"Geometry: transforms, bounds, primvars",pxr/usd/sdf/testenv/testSdfUsdcMalformed/bad_moderate_oversize.usdc,Only USD-RUST refuses it,"Corrupt file, refused when opened instead of when read"
+"Geometry: transforms, bounds, primvars",pxr/usd/sdf/testenv/testSdfUsdcMalformed/bad_overflow_size.usdc,Only USD-RUST refuses it,"Corrupt file, refused when opened instead of when read"
+"Geometry: transforms, bounds, primvars",pxr/usd/sdf/testenv/testSdfUsdcMalformed/bad_oversize_zerocopy.usdc,Only USD-RUST refuses it,"Corrupt file, refused when opened instead of when read"
+"Geometry: transforms, bounds, primvars",pxr/usd/sdf/testenv/testSdfUsdcMalformed/bad_str_oversize.usdc,Only USD-RUST refuses it,"Corrupt file, refused when opened instead of when read"

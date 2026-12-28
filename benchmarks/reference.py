@@ -29,6 +29,7 @@ def main():
     root = stage.GetPseudoRoot() if stage else None
     run = {
         "read-usda": lambda: Sdf.Layer.OpenAsAnonymous(path),
+        "read-list": lambda: [Sdf.Layer.OpenAsAnonymous(f) for f in open(path).read().splitlines()],
         "read-usdc": lambda: Sdf.Layer.OpenAsAnonymous(path),
         "usda-to-usdc": lambda: Sdf.Layer.OpenAsAnonymous(path).Export(scratch),
         "usdc-to-usda": lambda: Sdf.Layer.OpenAsAnonymous(path).Export(scratch),
@@ -37,6 +38,11 @@ def main():
         "bounds": lambda: UsdGeom.BBoxCache(Usd.TimeCode.Default(), ["default"]).ComputeWorldBound(root),
     }[op]
     gc.disable()
+    try:
+        with open("/proc/self/clear_refs", "w") as f:
+            f.write("5")  # Forget the peak reached while getting ready.
+    except OSError:
+        pass
     before = memory("VmRSS")
     for i in range(count):
         start = time.perf_counter()

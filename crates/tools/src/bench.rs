@@ -28,6 +28,8 @@ pub fn run(args: &[String]) -> Result<String, String> {
     let stage = if matches!(op.as_str(), "flatten" | "bounds") { Some(Stage::open(file)?) } else { None };
 
     let mut out = String::new();
+    // Forget the peak reached while getting ready. Only Linux can.
+    let _ = fs::write("/proc/self/clear_refs", "5");
     let before = memory("VmRSS");
     for i in 0..count {
         let start = Instant::now();
@@ -40,6 +42,10 @@ pub fn run(args: &[String]) -> Result<String, String> {
         }
         let time = match (op.as_str(), &stage) {
             ("read-usda", _) => timed!(text(read()?)?),
+            ("read-list", _) => timed!({
+                let files = fs::read_to_string(file).map_err(|e| e.to_string())?;
+                files.lines().map(|f| parse_usda(&fs::read(f).ok()?).ok()).collect::<Vec<_>>()
+            }),
             ("read-usdc", _) => timed!(binary(read()?)?),
             ("usda-to-usdc", _) => timed!(save(&write_usdc(&text(read()?)?))?),
             ("usdc-to-usda", _) => timed!(save(write_usda(&binary(read()?)?).as_bytes())?),

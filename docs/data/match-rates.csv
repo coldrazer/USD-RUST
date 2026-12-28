@@ -1,0 +1,11 @@
+check,files,identical,refused_by_both,different
+Read and rewrite .usda,2592,2452,132,8
+Read .usdc,121,112,9,0
+Read .usdz,60,52,8,0
+Read .usdc that Pixar's build wrote,2458,2446,7,5
+Pixar's build reads .usdc written here,2592,2447,132,13
+Pixar's build reads .usdz written here,2592,2447,132,13
+Compose every prim,2773,2599,145,29
+Flatten,2773,2573,149,51
+"Query a stage: types, metadata, values",2773,2567,145,61
+"Geometry: transforms, bounds, primvars",2773,2570,145,58

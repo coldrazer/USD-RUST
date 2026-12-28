@@ -1,139 +1,264 @@
-# USD-RUST
+<p align="center">
+  <img src="docs/banner.jpg" alt="USD-RUST: read, compose and measure 3D scenes in pure Rust" width="100%">
+</p>
 
-The core of [OpenUSD](https://github.com/PixarAnimationStudios/OpenUSD),
-rewritten in Rust. No C++, no FFI, no `unsafe`, and no dependencies outside
-the standard library.
+<p align="center">
+  <img src="https://img.shields.io/badge/Rust-1.82%2B-e5895a?style=flat-square&labelColor=17232d" alt="Rust 1.82 or newer">
+  <img src="https://img.shields.io/badge/dependencies-none-2a9d8f?style=flat-square&labelColor=17232d" alt="No dependencies">
+  <img src="https://img.shields.io/badge/unsafe%20code-none-2a9d8f?style=flat-square&labelColor=17232d" alt="No unsafe code">
+  <a href="#licence"><img src="https://img.shields.io/badge/licence-Apache%202.0%20%2B%20TOST%201.0-5b7083?style=flat-square&labelColor=17232d" alt="Apache 2.0 and TOST 1.0"></a>
+</p>
 
-It reads and writes USD files, composes layers into stages, and answers
-questions about prims, values over time and geometry. It does not render: see
-[what is missing](#what-is-missing).
+<p align="center">
+  <a href="#get-started">Get started</a> ·
+  <a href="#accuracy">Accuracy</a> ·
+  <a href="#benchmarks">Benchmarks</a> ·
+  <a href="#whats-inside">What's inside</a> ·
+  <a href="#limits">Limits</a> ·
+  <a href="docs/usd-rust-report.xlsx">Workbook</a>
+</p>
 
-## Command line
+USD-RUST is the core of [OpenUSD](https://github.com/PixarAnimationStudios/OpenUSD),
+Pixar's scene description system, rewritten in Rust. It reads and writes `.usda`,
+`.usdc` and `.usdz`, composes layers into stages, and answers questions about
+prims, values over time and geometry. There is no C++ underneath. It does not
+render: see [limits](#limits).
+
+<!-- headline -->
+<table>
+  <tr><td align="right"><b>164 of 164</b></td><td>of OpenUSD's own composition test scenes give the expected result</td></tr>
+  <tr><td align="right"><b>97.8% to 100%</b></td><td>agreement with Pixar's build across the USD files in its repository</td></tr>
+  <tr><td align="right"><b>9 of 15</b></td><td>benchmarks run faster than Pixar's C++ build</td></tr>
+  <tr><td align="right"><b>0</b></td><td>dependencies, and no <code>unsafe</code> code</td></tr>
+</table>
+<!-- /headline -->
+
+## Get started
+
+You need Rust 1.82 or newer.
 
 ```console
+$ git clone https://github.com/coldrazer/USD-RUST
+$ cd USD-RUST
 $ cargo install --path crates/tools
-$ oxusd info shot.usd
-$ oxusd tree shot.usd -p
-$ oxusd get shot.usd /World/Ball.radius -t 12
-$ oxusd cat model.usdc -o model.usda
-$ oxusd flatten shot.usd -o shot_flat.usdc
-$ oxusd bounds shot.usd /World
-$ oxusd check assets/*.usd
-$ oxusd pack model.usdz model.usdc textures/wood.png
-$ oxusd compose shot.usd
 ```
 
-`check` exits with an error when a file is missing, an arc cannot be composed
-or a mesh is broken, so it works in build scripts.
+That installs one command, `oxusd`:
 
-## Library
+| Command | Does |
+| :-- | :-- |
+| `oxusd info shot.usd` | Summarizes a stage: prims, types, layers, bounds, problems |
+| `oxusd tree shot.usd -p` | Shows the prims and their properties |
+| `oxusd get shot.usd /World/Ball.radius -t 12` | Reads one value at a time |
+| `oxusd cat model.usdc -o model.usda` | Converts between text and binary |
+| `oxusd flatten shot.usd -o flat.usdc` | Composes everything into one layer |
+| `oxusd bounds shot.usd /World` | Measures world-space bounding boxes |
+| `oxusd check assets/*.usd` | Finds missing files, composition errors and broken meshes |
+| `oxusd pack model.usdz model.usdc wood.png` | Bundles files into a package |
+| `oxusd compose shot.usd` | Shows where every opinion comes from |
+
+`check` exits with an error when it finds a problem, so it works in build scripts.
+
+### As a library
 
 ```rust
 use oxusd_geom::Geometry;
 use oxusd_sdf::Path;
 use oxusd_stage::Stage;
 
-let mut stage = Stage::in_memory(); // or Stage::open("shot.usd")?
-stage.edit(|e| {
-    e.define("/World", "Xform")?;
-    e.define("/World/Ball", "Sphere")?;
-    e.set_at("/World/Ball.radius", 0.0, 1.0)?;
-    e.set_at("/World/Ball.radius", 10.0, 3.0)
-})?;
+fn main() -> Result<(), String> {
+    let mut stage = Stage::in_memory(); // or Stage::open("shot.usd")?
+    stage.edit(|e| {
+        e.define("/World", "Xform")?;
+        e.define("/World/Ball", "Sphere")?;
+        e.set_at("/World/Ball.radius", 0.0, 1.0)?;
+        e.set_at("/World/Ball.radius", 10.0, 3.0)
+    })?;
 
-for prim in stage.prims() {
-    println!("{} is a {}", prim.path(), prim.type_name());
+    let ball = stage.prim(&Path::new("/World/Ball")).unwrap();
+    assert_eq!(ball.get("radius", 5.0).unwrap().as_f64(), Some(2.0));
+
+    let bounds = Geometry::at(5.0).world_bound(&ball, &["default"]);
+    assert_eq!(bounds.aligned_range().max, [2.0, 2.0, 2.0]);
+
+    let text = oxusd_sdf::write_usda(&stage.root_layer().data());
+    assert!(text.starts_with("#usda 1.0"));
+    Ok(())
 }
-let ball = stage.prim(&Path::new("/World/Ball")).unwrap();
-assert_eq!(ball.get("radius", 5.0).unwrap().as_f64(), Some(2.0));
+```
 
-let bounds = Geometry::at(5.0).world_bound(&ball, &["default"]);
-assert_eq!(bounds.aligned_range().max, [2.0, 2.0, 2.0]);
+This example runs as part of the test suite.
 
-let text = oxusd_sdf::write_usda(&stage.root_layer().data());
-assert!(text.starts_with("#usda 1.0"));
-# Ok::<(), String>(())
+## Accuracy
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/charts/match-dark.svg">
+  <img src="docs/charts/match-light.svg" alt="Bar chart of how many files give the same answer in both libraries, for ten checks. The numbers are in the table below." width="100%">
+</picture>
+
+Every USD file in the OpenUSD repository goes through this code and through
+Pixar's build (`usd-core` 26.11). The results are compared as text, so a single
+different digit counts as a difference. Stage and geometry checks look at the
+first 400 prims of each file.
+
+Composition is also held to the results that OpenUSD expects of itself: all 164
+scenes and 1,598 prims match. Five more scenes need legacy settings and are
+skipped.
+
+<details>
+<summary><b>The numbers, and what still differs</b></summary>
+
+<!-- match table -->
+| Check | Files | Identical | Refused by both | Different | Agreement |
+| :-- | --: | --: | --: | --: | --: |
+| Read and rewrite `.usda` | 2,592 | 2,452 | 132 | 8 | 99.7% |
+| Read `.usdc` | 121 | 112 | 9 | 0 | 100.0% |
+| Read `.usdz` | 60 | 52 | 8 | 0 | 100.0% |
+| Read `.usdc` that Pixar's build wrote | 2,458 | 2,446 | 7 | 5 | 99.8% |
+| Pixar's build reads `.usdc` written here | 2,592 | 2,447 | 132 | 13 | 99.5% |
+| Pixar's build reads `.usdz` written here | 2,592 | 2,447 | 132 | 13 | 99.5% |
+| Compose every prim | 2,773 | 2,599 | 145 | 29 | 99.0% |
+| Flatten | 2,773 | 2,573 | 149 | 51 | 98.2% |
+| Query a stage: types, metadata, values | 2,773 | 2,567 | 145 | 61 | 97.8% |
+| Geometry: transforms, bounds, primvars | 2,773 | 2,570 | 145 | 58 | 97.9% |
+<!-- /match table -->
+
+- **Version differences.** The files come from OpenUSD's development branch
+  (27.02), which has changed composition, instancing and schemas since the 26.11
+  release. This code follows the development branch. Most differences in
+  composition come from this.
+- **Skeletons.** 33 of the geometry differences are files with skeletons, whose
+  bounds are not computed here.
+- **Splines in value clips** are not carried through flattening.
+
+Every file that differs is listed with its cause in
+[`docs/data/differences.csv`](docs/data/differences.csv) and in the
+[workbook](docs/usd-rust-report.xlsx).
+
+</details>
+
+## Benchmarks
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/charts/speed-dark.svg">
+  <img src="docs/charts/speed-light.svg" alt="Bar chart of speed relative to Pixar's build for fifteen tests. The numbers are in the table below." width="100%">
+</picture>
+
+Opening a binary file is the clear loss. Pixar's build reads arrays only when
+something asks for them, while this library reads the whole file up front. When
+all the data is needed, as in converting to text, the two are close.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/charts/memory-dark.svg">
+  <img src="docs/charts/memory-light.svg" alt="Dot plot of peak memory for both libraries in fifteen tests. The numbers are in the table below." width="100%">
+</picture>
+
+In most tests this library needs more memory than Pixar's build.
+
+<details>
+<summary><b>The numbers, and how they were measured</b></summary>
+
+<!-- speed table -->
+| Test | USD-RUST | Pixar's build | Faster | Memory, USD-RUST | Memory, Pixar's |
+| :-- | --: | --: | :-- | --: | --: |
+| Read text, 2,458 files from OpenUSD | 342 ms | 553 ms | **USD-RUST, 1.6×** | 113 MB | 67 MB |
+| Read text, large meshes | 1016 ms | 878 ms | Pixar's, 1.2× | 142 MB | 151 MB |
+| Read text, animation | 46.4 ms | 169 ms | **USD-RUST, 3.6×** | 60 MB | 42 MB |
+| Open binary, large meshes | 8.5 ms | 0.3 ms | Pixar's, 31× | 45 MB | 4 MB |
+| Open binary, animation | 18.6 ms | 2.7 ms | Pixar's, 6.9× | 54 MB | 7 MB |
+| Text to binary, large meshes | 1129 ms | 907 ms | Pixar's, 1.2× | 142 MB | 151 MB |
+| Text to binary, animation | 308 ms | 379 ms | **USD-RUST, 1.2×** | 125 MB | 77 MB |
+| Binary to text, large meshes | 813 ms | 949 ms | **USD-RUST, 1.2×** | 252 MB | 27 MB |
+| Binary to text, animation | 184 ms | 235 ms | **USD-RUST, 1.3×** | 77 MB | 12 MB |
+| Open stage, 2,000 references | 273 ms | 293 ms | **USD-RUST, 1.1×** | 118 MB | 45 MB |
+| Open stage, 20,000 instances | 384 ms | 671 ms | **USD-RUST, 1.7×** | 161 MB | 88 MB |
+| Flatten, 2,000 references | 850 ms | 1889 ms | **USD-RUST, 2.2×** | 273 MB | 67 MB |
+| Flatten, 20,000 instances | 736 ms | 639 ms | Pixar's, 1.2× | 77 MB | 19 MB |
+| World bounds, 2,000 references | 295 ms | 274 ms | Pixar's, 1.1× | 105 MB | 60 MB |
+| World bounds, 20,000 instances | 251 ms | 303 ms | **USD-RUST, 1.2×** | 48 MB | 31 MB |
+<!-- /speed table -->
+
+- **Machine:** a cloud machine with two cores of an Intel Xeon at 2.10 GHz,
+  running Linux. Yours will give other numbers. Pixar's build uses several
+  threads for some of this and should gain from more cores; this library uses
+  one.
+- **Method:** three fresh processes for each library, taking turns, with six runs
+  in each. The first run in each process is dropped, and the table shows the
+  median of the other fifteen.
+- **Pixar's side** is timed through the official Python package. Each test is one
+  or two calls into the C++ library, so Python adds almost nothing. The test that
+  reads 2,458 files makes one call for each file.
+- **Scenes** are written by [`benchmarks/scenes.py`](benchmarks/scenes.py): 40
+  meshes of 22,500 points, 1,000 prims with 240 samples each, and cities of up to
+  8,000 referenced buildings. Opening a city takes both libraries time in
+  proportion to its size.
+
+Raw results: [`benchmarks/results.csv`](benchmarks/results.csv).
+
+</details>
+
+## What's inside
+
+```mermaid
+flowchart LR
+    files([".usda  .usdc  .usdz"]) --> sdf
+    gf["oxusd-gf<br>math"] --> sdf
+    sdf["oxusd-sdf<br>paths, values, layers"] --> pcp["oxusd-pcp<br>composition"]
+    pcp --> stage["oxusd-stage<br>prims, time, schemas"]
+    stage --> geom["oxusd-geom<br>transforms, bounds"]
+    geom --> tools["oxusd<br>command line"]
 ```
 
 | Crate | Ports | Holds |
-| --- | --- | --- |
-| `oxusd-gf` | `gf` | Vectors, matrices, quaternions, half floats, boxes |
-| `oxusd-sdf` | `sdf`, `vt`, `ts`, `ar` | Paths, values, layers, splines, asset lookup, and the `.usda`, `.usdc` and `.usdz` formats |
-| `oxusd-pcp` | `pcp` | Composition: sublayers, references, payloads, inherits, specializes, variants, relocates |
-| `oxusd-stage` | `usd` | Stages, prims, properties, schemas, value clips, instancing, flattening, editing |
-| `oxusd-geom` | `usdGeom` | Transforms, visibility, purpose, bounds, primvars, meshes |
-| `oxusd-tools` | `usdcat`, `usdtree` and others | The `oxusd` command |
+| :-- | :-- | :-- |
+| [`oxusd-gf`](crates/gf) | `gf` | Vectors, matrices, quaternions, half floats, boxes |
+| [`oxusd-sdf`](crates/sdf) | `sdf`, `vt`, `ts`, `ar` | Paths, values, layers, splines, asset lookup, file formats |
+| [`oxusd-pcp`](crates/pcp) | `pcp` | Sublayers, references, payloads, inherits, specializes, variants, relocates |
+| [`oxusd-stage`](crates/stage) | `usd` | Stages, prims, properties, schemas, value clips, instancing, flattening, editing |
+| [`oxusd-geom`](crates/geom) | `usdGeom` | Transforms, visibility, purpose, bounds, primvars, meshes |
+| [`oxusd-tools`](crates/tools) | `usdcat`, `usdtree` and others | The `oxusd` command |
 
-## How closely it matches
+## Limits
 
-Every USD file in the OpenUSD repository goes through both this code and
-Pixar's own build (`usd-core` 26.11), and the results are compared as text. A
-file counts as a match when both give exactly the same answer or both refuse
-it. Stage and geometry checks look at the first 400 prims of each file.
+**Not ported:** rendering (Hydra, Storm, `usdview` and the rest of `imaging` and
+`usdImaging`), computed values (`exec`), plugins, Python bindings, and other file
+formats such as Alembic, Draco and MaterialX.
 
-| Check | Files | Identical | Rejected by both | Mismatched | Agreement |
-| --- | --- | --- | --- | --- | --- |
-| Read and rewrite `.usda` | 2592 | 2452 | 132 | 8 | 99.69% |
-| Read `.usdc` | 121 | 112 | 9 | 0 | 100.00% |
-| Read `.usdz` | 60 | 52 | 8 | 0 | 100.00% |
-| Read `.usdc` that Pixar's build wrote | 2458 | 2446 | 7 | 5 | 99.80% |
-| Pixar's build reads `.usdc` written here | 2592 | 2447 | 132 | 13 | 99.50% |
-| Pixar's build reads `.usdz` written here | 2592 | 2447 | 132 | 13 | 99.50% |
-| Compose every prim | 2773 | 2599 | 145 | 29 | 98.95% |
-| Flatten | 2773 | 2573 | 149 | 51 | 98.16% |
-| Query a stage: types, metadata, values | 2773 | 2567 | 145 | 61 | 97.80% |
-| Geometry: transforms, bounds, primvars | 2773 | 2570 | 145 | 58 | 97.91% |
+**Partly ported:**
 
-Composition is also checked against the results that the OpenUSD repository
-expects of itself: all 164 scenes and 1,598 prims match. Five more scenes need
-non-default legacy settings and are skipped.
+- An edit recomposes the whole stage. Pixar's build updates only what changed.
+- Schemas other than geometry load with their properties and fallback values, but
+  without behaviour such as skinning, shading networks or physics.
+- Skeletons and skinned models have no bounds unless the file stores an extent,
+  and point instancers ignore velocities.
+- Splines inside value clips are not interpolated across clips or flattened.
+- Dynamic file formats, permissions, symmetry and custom schemas are not
+  supported.
 
-What still differs:
+The [workbook](docs/usd-rust-report.xlsx) has a sheet that goes through OpenUSD
+part by part.
 
-- **Composition, flattening and stage queries**: mostly the versions being
-  compared. The test files come from the development branch (27.02), whose
-  instancing, composition and schemas have changed since the 26.11 release. This
-  code follows the development branch. Splines in value clips are a real gap.
-- **Geometry**: 33 of the 58 files have skeletons, whose bounds are not computed
-  here.
-- **Files written here**: the few differences are splines with loops, and values
-  that Pixar's binary format cannot hold either, such as display units.
+## Check it yourself
 
-To run all of it yourself, offline once the package is installed:
+Everything on this page can be regenerated offline once the packages are
+installed.
 
 ```console
-$ pip install usd-core==26.11
+$ pip install usd-core==26.11 openpyxl
 $ git clone --depth 1 https://github.com/PixarAnimationStudios/OpenUSD
-$ scripts/verify.sh OpenUSD
+$ scripts/verify.sh OpenUSD        # build, test, compare every file
+$ python3 benchmarks/run.py        # measure both libraries
+$ python3 scripts/report.py        # rebuild the charts, workbook and tables
 ```
 
 | Script | Does |
-| --- | --- |
-| `scripts/verify.sh <OpenUSD>` | Builds, tests, and runs every comparison |
-| `scripts/check.sh <mode> <list> --show 10` | Runs one comparison and prints differences |
-| `scripts/museum.py <OpenUSD>` | Checks composition against the repository's expected results |
-| `scripts/schemas.py <OpenUSD>` | Refreshes the bundled schemas from a newer checkout |
-
-## What is missing
-
-Not ported at all:
-
-- Rendering: Hydra, Storm, `usdview` and everything under `pxr/imaging` and
-  `pxr/usdImaging`.
-- `exec` (computed values), plugins, Python bindings, and other file formats
-  such as Alembic, Draco and MaterialX.
-- The behaviour of schemas beyond geometry, such as skinning, shading networks
-  and physics. Their prims, properties and fallback values do load.
-
-Partly ported:
-
-- An edit recomposes the whole stage. Pixar's updates only what changed.
-- Values that come from splines inside value clips are not interpolated across
-  clips or included when flattening.
-- Bounds of skeletons and skinned models are empty unless the file stores an
-  extent. Point instancers are placed without using velocities.
-- Dynamic file formats, permissions, symmetry and custom schemas are not
-  supported.
+| :-- | :-- |
+| [`scripts/verify.sh`](scripts/verify.sh) | Builds, tests and runs every comparison |
+| [`scripts/check.sh`](scripts/check.sh) | Runs one comparison and prints the differences |
+| [`scripts/museum.py`](scripts/museum.py) | Checks composition against OpenUSD's expected results |
+| [`scripts/schemas.py`](scripts/schemas.py) | Refreshes the bundled schemas from a newer OpenUSD |
+| [`benchmarks/run.py`](benchmarks/run.py) | Measures speed and memory |
+| [`scripts/report.py`](scripts/report.py) | Rebuilds the charts, the workbook and the tables above |
 
 ## Licence
 
@@ -142,4 +267,5 @@ This is a derivative work of OpenUSD, copyright Pixar, used under the
 [notice](NOTICE.txt). That licence is Apache 2.0 with a different trademark
 section. The repository's own [LICENSE](LICENSE) is Apache 2.0.
 
-This project is not affiliated with or endorsed by Pixar.
+This project is not affiliated with or endorsed by Pixar. The banner art was
+generated with AI.
