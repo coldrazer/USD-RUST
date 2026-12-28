@@ -3,6 +3,10 @@
 
     python3 benchmarks/run.py [--corpus <file list>]
 
+One test reads real files. It uses the list that scripts/verify.sh leaves in
+parity-out/accepted.list unless --corpus names another, and is left out when
+there is neither.
+
 Build first (cargo build --release), and install Pixar's package
 (pip install usd-core==26.11). Leave the machine otherwise idle.
 
@@ -55,6 +59,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--corpus", help="a list of .usda files to read as one more test")
     a = ap.parse_args()
+    left = os.path.join(HERE, "..", "parity-out", "accepted.list")
+    if not a.corpus and os.path.exists(left):
+        a.corpus = left
     from pxr import Sdf, Usd
 
     tools = {"oxusd": [EXE, "bench"], "Pixar": [sys.executable, os.path.join(HERE, "reference.py")]}

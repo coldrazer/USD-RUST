@@ -67,6 +67,15 @@ same "Flatten" flatten all
 same "Query a stage: types, metadata, values" stage all
 same "Geometry: transforms, bounds, primvars" geom all
 
+# Text files that both accept, for benchmarks/run.py.
+i=0
+while read -r f; do
+    if ! head -c 5 $out/ref-usda-usda/$i.txt | grep -q ERROR && ! head -c 5 $out/ox-usda-usda/$i.txt | grep -qE "ERROR|PANIC"; then
+        echo "$f"
+    fi
+    i=$((i + 1))
+done <$out/usda.list >$out/accepted.list
+
 echo
 cat $summary
 echo

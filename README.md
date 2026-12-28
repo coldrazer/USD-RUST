@@ -209,7 +209,7 @@ Raw results: [`benchmarks/results.csv`](benchmarks/results.csv).
 | :-- | :-- | :-- |
 | [`oxusd-gf`](crates/gf) | `gf` | Vectors, matrices, quaternions, boxes |
 | [`oxusd-sdf`](crates/sdf) | `sdf`, `vt`, `ts`, `ar` | Paths, values, layers, file formats |
-| [`oxusd-pcp`](crates/pcp) | `pcp` | Every way layers and prims combine |
+| [`oxusd-pcp`](crates/pcp) | `pcp` | References, variants, payloads, relocates |
 | [`oxusd-stage`](crates/stage) | `usd` | Prims, values over time, instancing, editing |
 | [`oxusd-geom`](crates/geom) | `usdGeom` | Transforms, bounds, primvars, meshes |
 | [`oxusd-tools`](crates/tools) | `usdcat` and others | The `oxusd` command |
@@ -236,8 +236,8 @@ part by part.
 
 ## Check it yourself
 
-Everything on this page can be regenerated offline once the packages are
-installed.
+The charts, the tables and the workbook can all be regenerated offline once the
+packages are installed.
 
 ```console
 $ pip install usd-core==26.11 openpyxl
