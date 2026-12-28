@@ -21,6 +21,7 @@ impl Stage {
     /// if the function returns an error.
     ///
     /// ```
+    /// use oxusd_sdf::Path;
     /// use oxusd_stage::Stage;
     ///
     /// let mut stage = Stage::in_memory();
@@ -29,7 +30,7 @@ impl Stage {
     ///     e.define("/World/Ball", "Sphere")?;
     ///     e.set("/World/Ball.radius", 2.0)
     /// })?;
-    /// let ball = stage.prim(&"/World/Ball".into()).unwrap();
+    /// let ball = stage.prim(&Path::new("/World/Ball")).unwrap();
     /// assert_eq!(ball.get("radius", 0.0).unwrap().as_f64(), Some(2.0));
     /// # Ok::<(), String>(())
     /// ```

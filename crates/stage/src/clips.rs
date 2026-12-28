@@ -452,7 +452,7 @@ impl ClipSet {
         if self.contributes(&self.clips[at], p) {
             let (l, u) = self.clip_bracket(&self.clips[at], p, t)?;
             lower = Some(l);
-            upper = Some(u).filter(|_| !(l == u && t > u));
+            upper = (l != u || t <= u).then_some(u);
         }
         if lower.is_none() {
             if let Some(c) = self.clips[..at].iter().rev().find(|c| self.contributes(c, p)) {

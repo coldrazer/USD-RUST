@@ -73,3 +73,8 @@ pub fn up_axis(stage: &Stage) -> String {
 pub fn meters_per_unit(stage: &Stage) -> f64 {
     stage.metadata("metersPerUnit").and_then(|v| v.as_f64()).unwrap_or(0.01)
 }
+
+/// Keeps the README's example working.
+#[cfg(doctest)]
+#[doc = include_str!("../../../README.md")]
+struct Readme;

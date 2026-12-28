@@ -22,36 +22,50 @@ python3 scripts/lists.py "$repo" $out
     echo "| Check | Files | Identical | Rejected by both | Mismatched | Agreement |"
     echo "| --- | --- | --- | --- | --- | --- |"
 } >$summary
-row() { # <label> <mode> <list>
-    local line
+row() { # <label> <file list> <reference results> <our results>
     # compare.py fails when anything differs, which is a result, not an error.
-    line=$(scripts/check.sh "$2" "$out/$3.list" --show 1000 2>/dev/null | tee "$out/diff-$2-$3.txt" | head -1 || true)
+    local diff=$out/diff-$(basename "$4").txt line
+    python3 scripts/compare.py "$2" "$out/$3" "$out/$4" --show 1000 >"$diff" || true
+    line=$(head -1 "$diff")
     echo "$1: $line"
     echo "$line" | sed -E "s/^([0-9]+) files: ([0-9]+) identical, ([0-9]+) rejected by both, ([0-9]+) mismatched -> (.*) agreement/| $1 | \1 | \2 | \3 | \4 | \5 |/" >>$summary
+}
+same() { # <label> <mode> <list>: run a mode here and in the reference
+    scripts/check.sh "$2" "$out/$3.list" >/dev/null 2>&1 || true
+    row "$1" "$out/$3.list" "ref-$2-$3" "ox-$2-$3"
 }
 listing() { # <directory> <extension> <list>
     find "$PWD/$out/$1" -name "*.$2" | sort -V >"$out/$3.list"
 }
 
-row "Read and rewrite .usda" usda usda
-row "Read .usdc" layer usdc
-row "Read .usdz" layer usdz
+same "Read and rewrite \`.usda\`" usda usda
+same "Read \`.usdc\`" layer usdc
+same "Read \`.usdz\`" layer usdz
 
 [ -d $out/pixar-usdc ] || python3 scripts/reference.py to-usdc $out/usda.list $out/pixar-usdc
 listing pixar-usdc usdc pixar-usdc
-row "Read .usdc written by Pixar's build" layer pixar-usdc
+same "Read \`.usdc\` that Pixar's build wrote" layer pixar-usdc
 
+# Files written here must mean the same to Pixar's build as the originals.
 for ext in usdc usdz; do
-    rm -rf $out/ox-$ext-files $out/ref-layer-ox-$ext
+    rm -rf $out/ox-$ext-files $out/ref-ox-$ext $out/back-$ext
     ./target/release/oxusd parity to-$ext $out/usda.list $out/ox-$ext-files
     listing ox-$ext-files $ext ox-$ext
-    row ".$ext written here, read by both" layer ox-$ext
+    python3 scripts/reference.py layer $out/ox-$ext.list $out/ref-ox-$ext
+    mkdir $out/back-$ext
+    for ((i = 0; i < $(wc -l <$out/usda.list); i++)); do echo "ERROR not written" >$out/back-$ext/$i.txt; done
+    i=0
+    while read -r f; do
+        cp $out/ref-ox-$ext/$i.txt "$out/back-$ext/$(basename "$f" .$ext).txt"
+        i=$((i + 1))
+    done <$out/ox-$ext.list
+    row "Pixar's build reads \`.$ext\` written here" $out/usda.list ref-usda-usda back-$ext
 done
 
-row "Composition of every prim" pcp all
-row "Flattened stages" flatten all
-row "Stage queries: types, metadata, values" stage all
-row "Geometry: transforms, bounds, primvars" geom all
+same "Compose every prim" pcp all
+same "Flatten" flatten all
+same "Query a stage: types, metadata, values" stage all
+same "Geometry: transforms, bounds, primvars" geom all
 
 echo
 cat $summary
