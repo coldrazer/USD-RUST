@@ -2,12 +2,14 @@
 //! schema fallbacks and instancing. Ports the core of `pxr/usd/usd`.
 
 mod clips;
+mod edit;
 mod flatten;
 mod prim;
 mod resolve;
 pub mod schema;
 mod stage;
 
+pub use edit::Editor;
 pub use prim::{Prim, Property};
 pub(crate) use prim::{order_names, Flags, PrimData};
 pub use stage::{Interpolation, Stage, StageOptions, Time};

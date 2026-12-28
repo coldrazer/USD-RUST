@@ -52,8 +52,13 @@ pub fn read_zip(b: &[u8]) -> Option<Vec<ZipEntry>> {
     Some(out.into_iter().map(|(_, e)| e).collect())
 }
 
-/// Build a package. The first file is the package's root layer.
-pub fn write_zip(files: &[(String, Vec<u8>)]) -> Vec<u8> {
+/// Build a package. The first file is the package's root layer. Packages can
+/// hold at most 4 GiB and 65,535 files.
+pub fn write_zip(files: &[(String, Vec<u8>)]) -> Result<Vec<u8>, String> {
+    let size: usize = files.iter().map(|(n, d)| d.len() + 2 * n.len() + 256).sum();
+    if size >= u32::MAX as usize || files.len() > u16::MAX as usize {
+        return Err("too much data for one package".into());
+    }
     let mut out: Vec<u8> = vec![];
     let mut central: Vec<u8> = vec![];
     // A fixed timestamp, 1980-01-01, keeps output reproducible.
@@ -103,7 +108,7 @@ pub fn write_zip(files: &[(String, Vec<u8>)]) -> Vec<u8> {
     out.extend((central.len() as u32).to_le_bytes());
     out.extend((start as u32).to_le_bytes());
     out.extend([0; 2]);
-    out
+    Ok(out)
 }
 
 pub fn crc32(b: &[u8]) -> u32 {
@@ -124,7 +129,7 @@ mod tests {
         assert_eq!(crc32(b"123456789"), 0xCBF43926);
         let files: Vec<(String, Vec<u8>)> =
             (0..9).map(|i| (format!("dir/{}.bin", "n".repeat(i * 7)), vec![i as u8; i * 37])).collect();
-        let z = write_zip(&files);
+        let z = write_zip(&files).unwrap();
         let r = read_zip(&z).unwrap();
         assert_eq!(r.len(), files.len());
         for (e, (n, d)) in r.iter().zip(&files) {

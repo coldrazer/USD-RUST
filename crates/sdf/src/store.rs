@@ -195,6 +195,13 @@ impl LayerStore {
         self.layers.lock().unwrap().entry(key).or_insert(loaded).clone()
     }
 
+    /// Every layer opened so far, by identifier.
+    pub fn layers(&self) -> Vec<Arc<Layer>> {
+        let mut v: Vec<Arc<Layer>> = self.layers.lock().unwrap().values().flatten().cloned().collect();
+        v.sort_by(|a, b| a.identifier.cmp(&b.identifier));
+        v.dedup_by(|a, b| Arc::ptr_eq(a, b));
+        v
+    }
     /// Make a layer that was built in memory available by its identifier.
     pub fn insert(&self, layer: &Arc<Layer>) {
         self.layers.lock().unwrap().insert(layer.identifier.clone(), Ok(layer.clone()));
@@ -246,4 +253,16 @@ mod tests {
         assert_eq!(join_package("/a.usdz[b.usdz]", "c.usd"), "/a.usdz[b.usdz[c.usd]]");
         assert_eq!(split_package("/a.usd"), None);
     }
+}
+
+/// Save a layer in the format its file name calls for: text for `.usda`,
+/// binary for `.usdc` and `.usd`.
+pub fn save_layer(data: &LayerData, path: &str) -> Result<(), String> {
+    let ext = path.rsplit('.').next().unwrap_or("").to_ascii_lowercase();
+    let bytes = match ext.as_str() {
+        "usda" | "sdf" => crate::write_usda(data).into_bytes(),
+        "usdc" | "usd" => crate::write_usdc(data),
+        _ => return Err(format!("{path}: name it .usda, .usdc or .usd")),
+    };
+    std::fs::write(path, bytes).map_err(|e| format!("{path}: {e}"))
 }

@@ -38,5 +38,5 @@ pub use usdc_write::write_usdc;
 mod store;
 pub mod varexpr;
 mod zip;
-pub use store::{join_package, normalize as normalize_asset_path, read_layer, split_package, LayerStore};
+pub use store::{join_package, normalize as normalize_asset_path, read_layer, save_layer, split_package, LayerStore};
 pub use zip::{read_zip, write_zip, ZipEntry};

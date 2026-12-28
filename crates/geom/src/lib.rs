@@ -12,7 +12,7 @@ pub use primvar::{primvars, Primvar};
 use bounds::Entry;
 use oxusd_gf::Mat4d;
 use oxusd_sdf::{Path, Value};
-use oxusd_stage::{Prim, Time};
+use oxusd_stage::{Prim, Stage, Time};
 use std::cell::RefCell;
 use std::collections::HashMap;
 
@@ -62,4 +62,14 @@ impl Geometry {
 fn authored_purpose(prim: &Prim) -> Option<String> {
     let a = prim.attribute("purpose").filter(|a| prim.is_a("Imageable") && a.has_authored_value())?;
     a.get(Time::Default)?.as_str().map(String::from)
+}
+
+/// Which way is up: `Y` unless the stage says otherwise.
+pub fn up_axis(stage: &Stage) -> String {
+    stage.metadata("upAxis").as_ref().and_then(Value::as_str).unwrap_or("Y").into()
+}
+
+/// The size of a scene unit: a centimetre unless the stage says otherwise.
+pub fn meters_per_unit(stage: &Stage) -> f64 {
+    stage.metadata("metersPerUnit").and_then(|v| v.as_f64()).unwrap_or(0.01)
 }

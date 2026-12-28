@@ -145,7 +145,7 @@ fn build<'a>(cache: &'a Cache, site: &Site, root_site: &'a Site, prev: Option<&'
     let path = &site.path;
     if path.is_root() || path.is_variant_selection() {
         let mut graph = Graph::new(site.clone());
-        let mut out = |mut graph: Graph| {
+        let out = |mut graph: Graph| {
             graph.nodes[0].set_inert(!mode.contributes);
             Output { graph, has_payloads: false, errors: vec![] }
         };

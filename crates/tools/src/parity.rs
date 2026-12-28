@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 pub fn run(args: &[String]) -> ExitCode {
     let [mode, list, out] = args else {
-        eprintln!("usage: oxusd parity <usda> <file list> <output dir>");
+        eprintln!("usage: oxusd parity <mode> <file list> <output dir>");
         return ExitCode::from(2);
     };
     let files = std::fs::read_to_string(list).expect("file list");
@@ -23,12 +23,16 @@ pub fn run(args: &[String]) -> ExitCode {
             let work = || loop {
                 let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                 let Some(f) = files.get(i) else { return };
-                if mode == "to-usdc" {
-                    // Leave binary files for the reference to read back.
+                if let "to-usdc" | "to-usdz" = mode.as_str() {
+                    // Leave files for the reference to read back.
                     let d = std::fs::read(f).ok().and_then(|b| oxusd_sdf::parse_usda(&b).ok());
                     if let Some(d) = d {
-                        let path = Path::new(out).join(format!("{i}.usdc"));
-                        std::fs::write(path, oxusd_sdf::write_usdc(&d)).expect("write result");
+                        let mut bytes = oxusd_sdf::write_usdc(&d);
+                        if mode == "to-usdz" {
+                            bytes = oxusd_sdf::write_zip(&[("root.usdc".into(), bytes)]).expect("package");
+                        }
+                        let path = Path::new(out).join(format!("{i}.{}", &mode[3..]));
+                        std::fs::write(path, bytes).expect("write result");
                     }
                     continue;
                 }
