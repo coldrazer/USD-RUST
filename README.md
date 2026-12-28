@@ -69,7 +69,7 @@ assert!(text.starts_with("#usda 1.0"));
 Every USD file in the OpenUSD repository goes through both this code and
 Pixar's own build (`usd-core` 26.11), and the results are compared as text. A
 file counts as a match when both give exactly the same answer or both refuse
-it.
+it. Stage and geometry checks look at the first 400 prims of each file.
 
 | Check | Files | Identical | Rejected by both | Mismatched | Agreement |
 | --- | --- | --- | --- | --- | --- |
