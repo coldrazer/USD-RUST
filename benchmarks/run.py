@@ -13,6 +13,7 @@ Build first (cargo build --release), and install Pixar's package
 Each operation runs in three fresh processes per library, taking turns, with
 six runs in each. The first run of a process is thrown away because it also
 loads plugins and schemas. The table holds the median of the other fifteen.
+Memory can only be measured on Linux and is left blank elsewhere.
 """
 import argparse
 import csv
@@ -97,7 +98,7 @@ def main():
                     "group": group, "test": label, "operation": op, "scene": os.path.basename(scene), "library": tool,
                     "input_mb": round(size / 1e6, 2), "prims": prims, "median_ms": round(1000 * statistics.median(s), 3),
                     "fastest_ms": round(1000 * s[0], 3), "slowest_ms": round(1000 * s[-1], 3), "runs": len(s),
-                    "added_memory_mb": round(statistics.median(memory[tool]) / 1e6, 1),
+                    "added_memory_mb": round(statistics.median(memory[tool]) / 1e6, 1) if any(memory[tool]) else "",
                 })
             o, p = rows[-2]["median_ms"], rows[-1]["median_ms"]
             print("%-40s %9.1f ms %9.1f ms  %5.2fx" % (label, o, p, p / o), flush=True)
@@ -106,6 +107,8 @@ def main():
         w.writeheader()
         w.writerows(rows)
     cpu = platform.processor()
+    if platform.system() == "Darwin":
+        cpu = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True).stdout.strip() or cpu
     try:
         cpu = next(l.split(":")[1].strip() for l in open("/proc/cpuinfo") if l.startswith("model name"))
     except (OSError, StopIteration):

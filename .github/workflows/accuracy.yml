@@ -1,0 +1,31 @@
+# Repeats the comparison with Pixar's build on GitHub's machines. Start it from
+# the Actions tab. It fails if any check does worse than the README says.
+name: Accuracy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install usd-core==26.11
+      - run: scripts/verify.sh
+      - if: always()
+        run: cat parity-out/summary.md parity-out/museum.txt >>"$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: differences
+          path: |
+            parity-out/summary.md
+            parity-out/museum.txt
+            parity-out/diff-*.txt

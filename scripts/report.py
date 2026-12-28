@@ -53,19 +53,17 @@ def cause(check, path, text):
     return "Other"
 
 
-def collect():
-    """Copy the results of verify.sh into docs/data as CSV."""
-    summary = os.path.join(OUT, "summary.md")
-    if not os.path.exists(summary):
-        return
-    rows = [[c.strip().replace("`", "") for c in line.strip().strip("|").split("|")] for line in open(summary)][2:]
-    with open(os.path.join(DATA, "match-rates.csv"), "w", newline="") as f:
-        w = csv.writer(f, lineterminator="\n")
-        w.writerow(["check", "files", "identical", "refused_by_both", "different"])
-        w.writerows(r[:5] for r in rows)
+def summary():
+    """The rows of parity-out/summary.md, without its headings."""
+    lines = list(open(os.path.join(OUT, "summary.md")))[2:]
+    return [[c.strip().replace("`", "") for c in line.strip().strip("|").split("|")] for line in lines]
+
+
+def differences():
+    """Each file that differs in parity-out, as check, file, result and cause."""
     originals = open(os.path.join(OUT, "usda.list")).read().splitlines()
     found = []
-    for check, row in zip(CHECKS, rows):
+    for check, row in zip(CHECKS, summary()):
         text = open(os.path.join(OUT, "diff-%s.txt" % check), errors="replace").read()
         for block in re.split(r"\n(?=\[\d+\] )", text)[1:]:
             _, kind, path = re.match(r"\[(\d+)\] ([^:]+): (.*)", block).groups()
@@ -76,10 +74,21 @@ def collect():
             kind = {"differs": "Different answer", "only reference rejects": "Only Pixar's build refuses it",
                     "only oxusd rejects": "Only USD-RUST refuses it"}[kind]
             found.append([row[0], path, kind, cause(check, path, block)])
+    return found
+
+
+def collect():
+    """Copy the results of verify.sh into docs/data as CSV."""
+    if not os.path.exists(os.path.join(OUT, "summary.md")):
+        return
+    with open(os.path.join(DATA, "match-rates.csv"), "w", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["check", "files", "identical", "refused_by_both", "different"])
+        w.writerows(r[:5] for r in summary())
     with open(os.path.join(DATA, "differences.csv"), "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["check", "file", "result", "cause"])
-        w.writerows(found)
+        w.writerows(differences())
 
 
 def table(path):
@@ -241,6 +250,10 @@ def memory_chart(tests, theme):
     s.save("memory", theme)
 
 
+def has_memory(tests):
+    return all(r["added_memory_mb"] for p in tests.values() for r in p.values())
+
+
 def structure(theme):
     """How the crates build on each other."""
     s = Svg(theme, 960, 218, "How the crates fit together", "Each one uses those to its left",
@@ -362,7 +375,7 @@ def workbook(rates, differences, results, machine):
         ("Benchmarks where Pixar's build is faster", "=COUNTIF(Benchmarks!F5:F%d,\"<1\")" % nt, "0", ""),
         ("Middle speed-up over all benchmarks", "=MEDIAN(Benchmarks!F5:F%d)" % nt, '0.00"x"', "Above 1 means USD-RUST is faster"),
         ("Pixar's build", "usd-core " + machine["usd-core"], None, "The official Python package, which wraps the C++ library"),
-        ("Benchmark machine", "%s, %d cores" % (machine["cpu"], machine["cores"]), None, machine["system"] + " cloud machine"),
+        ("Benchmark machine", "%s, %d cores" % (machine["cpu"], machine["cores"]), None, machine["system"]),
         ("Rust version", machine["rust"], None, ""),
     ]
     ws = sheet("Overview", "USD-RUST measured against Pixar's OpenUSD. Figures are calculated from the other sheets.",
@@ -395,7 +408,7 @@ def workbook(rates, differences, results, machine):
         rows = []
         for i, (t, p) in enumerate(tests.items(), 5):
             o, x = p["oxusd"], p["Pixar"]
-            f = lambda r, k: float(r[k])
+            f = lambda r, k: float(r[k]) if r[k] else None
             rows.append((t, f(o, "input_mb"), int(o["prims"]) if o["prims"] else None, f(o, "median_ms"), f(x, "median_ms"),
                          "=E%d/D%d" % (i, i), f(o, "added_memory_mb"), f(x, "added_memory_mb"), f(o, "fastest_ms"),
                          f(o, "slowest_ms"), f(x, "fastest_ms"), f(x, "slowest_ms")))
@@ -423,8 +436,16 @@ def fill(text, name, body):
     return text
 
 
-def readme(rates, results):
+MEMORY = """<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/charts/memory-dark.svg">
+  <img src="docs/charts/memory-light.svg" alt="Dot plot of peak memory for both libraries in fifteen tests. The numbers are in the table below." width="100%">
+</picture>
+"""
+
+
+def readme(rates, results, machine):
     ms = lambda r: ("%.0f ms" if float(r["median_ms"]) >= 99.5 else "%.1f ms") % float(r["median_ms"])
+    mb = lambda r: "%.0f MB" % float(r["added_memory_mb"]) if r["added_memory_mb"] else "not measured"
     match = ["| Check | Files | Identical | Refused by both | Different | Agreement |", "| :-- | --: | --: | --: | --: | --: |"]
     match += ["| %s | %s | %s | %s | %s | %.1f%% |" % (re.sub(r"\.usd\w", r"`\g<0>`", r["check"]), f"{int(r['files']):,}",
               f"{int(r['identical']):,}", r["refused_by_both"], r["different"], percent(r)) for r in rates]
@@ -432,9 +453,9 @@ def readme(rates, results):
     for t, p in pairs(results, "operations").items():
         o, x = p["oxusd"], p["Pixar"]
         r = float(x["median_ms"]) / float(o["median_ms"])
-        speed.append("| %s | %s | %s | %s | %.0f MB | %.0f MB |" % (
+        speed.append("| %s | %s | %s | %s | %s | %s |" % (
             t, ms(o), ms(x), "**USD-RUST, %s**" % times(r) if r > 1 else "Pixar's, %s" % times(1 / r),
-            float(o["added_memory_mb"]), float(x["added_memory_mb"])))
+            mb(o), mb(x)))
     tests = pairs(results, "operations").values()
     ahead = sum(float(p["oxusd"]["median_ms"]) < float(p["Pixar"]["median_ms"]) for p in tests)
     agreement = sorted(percent(r) for r in rates)
@@ -448,6 +469,14 @@ def readme(rates, results):
     text = fill(text, "headline", "<table>\n" + "\n".join(rows) + "\n</table>")
     text = fill(text, "match table", "\n" + "\n".join(match) + "\n")
     text = fill(text, "speed table", "\n" + "\n".join(speed) + "\n")
+    operations = pairs(results, "operations")
+    note = "Memory was not measured, which needs Linux."
+    if has_memory(operations):
+        more = sum(float(p["oxusd"]["added_memory_mb"]) > float(p["Pixar"]["added_memory_mb"]) for p in tests)
+        note = MEMORY + "\nThis library needs more memory than Pixar's build in %d of %d tests." % (more, len(tests))
+    text = fill(text, "memory", note)
+    text = fill(text, "machine", "- **Machine:** %s, %d cores, %s. Rust %s, `usd-core` %s." % (
+        re.sub(r"\((R|TM)\)|( \d+-Core)? Processor", "", machine["cpu"]), machine["cores"], machine["system"], machine["rust"], machine["usd-core"]))
     open(path, "w").write(text)
 
 
@@ -463,10 +492,11 @@ def main():
     for theme in THEMES:
         match_chart(rates, theme)
         speed_chart(tests, theme)
-        memory_chart(tests, theme)
+        if has_memory(tests):
+            memory_chart(tests, theme)
         structure(theme)
     workbook(rates, differences, results, machine)
-    readme(rates, results)
+    readme(rates, results, machine)
 
 
 if __name__ == "__main__":

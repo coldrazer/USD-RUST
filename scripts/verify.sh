@@ -2,17 +2,33 @@
 # Build, test, and compare every USD file in an OpenUSD checkout against
 # Pixar's own build. Writes a table to parity-out/summary.md.
 #
-#   scripts/verify.sh <path to OpenUSD>
+#   scripts/verify.sh [<path to OpenUSD>]
+#
+# Without a path it downloads the commit that the published numbers used. At the
+# end it says whether this run gives the same numbers.
 #
 # Needs Python 3 with Pixar's package:  pip install usd-core==26.11
 # Reference results are cached in parity-out/ref-*; delete them after changing
 # the checkout or the package. The first run takes the longest.
 set -euo pipefail
-repo=$(cd "${1:?usage: scripts/verify.sh <path to OpenUSD>}" && pwd)
+commit=c90657089762f2031ee24a0f253b545c18c53840
+[ $# -eq 0 ] || repo=$(cd "$1" && pwd)
 cd "$(dirname "$0")/.."
 out=parity-out
 summary=$out/summary.md
 mkdir -p $out
+if [ $# -eq 0 ]; then
+    repo=$PWD/$out/OpenUSD
+    if [ ! -d "$repo/pxr" ]; then
+        git init -q "$repo"
+        git -C "$repo" fetch -q --depth 1 https://github.com/PixarAnimationStudios/OpenUSD $commit
+        git -C "$repo" -c advice.detachedHead=false checkout -q FETCH_HEAD
+    fi
+fi
+if [ "$(git -C "$repo" rev-parse HEAD 2>/dev/null)" != $commit ]; then
+    echo "note: the published numbers used OpenUSD $commit; this checkout is another"
+fi
+python3 -c 'from pxr import Usd' || { echo "Pixar's package is missing: pip install usd-core==26.11"; exit 1; }
 
 cargo build --release
 cargo test --release --quiet
@@ -81,4 +97,6 @@ cat $summary
 echo
 echo "Differences are in $out/diff-*.txt"
 echo "Against the repository's own expected composition results:"
-python3 scripts/museum.py "$repo"
+python3 scripts/museum.py "$repo" | tee $out/museum.txt
+echo
+python3 scripts/confirm.py

@@ -128,6 +128,9 @@ skipped.
   (27.02), which has changed composition, instancing and schemas since the 26.11
   release. This code follows the development branch. Most differences in
   composition come from this.
+- **Pixar's build varies.** In a few scenes with instances its own answer changes
+  from run to run, so counts can move by a file or two. This code gives the same
+  answer every time.
 - **Skeletons.** 33 of the geometry differences are files with skeletons, whose
   bounds are not computed here.
 - **Splines in value clips** are not carried through flattening.
@@ -147,14 +150,18 @@ Every file that differs is listed with its cause in
 
 Opening a binary file is the clear loss. Pixar's build reads arrays only when
 something asks for them, while this library reads the whole file up front. When
-all the data is needed, as in converting to text, the two are close.
+all the data is needed, as in converting to text, the two are close. Reading text
+files made mostly of large arrays is slower too; how much depends on the
+machine.
 
+<!-- memory -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/charts/memory-dark.svg">
   <img src="docs/charts/memory-light.svg" alt="Dot plot of peak memory for both libraries in fifteen tests. The numbers are in the table below." width="100%">
 </picture>
 
-In most tests this library needs more memory than Pixar's build.
+This library needs more memory than Pixar's build in 13 of 15 tests.
+<!-- /memory -->
 
 <details>
 <summary><b>The numbers, and how they were measured</b></summary>
@@ -179,10 +186,11 @@ In most tests this library needs more memory than Pixar's build.
 | World bounds, 20,000 instances | 320 ms | 410 ms | **USD-RUST, 1.3×** | 48 MB | 34 MB |
 <!-- /speed table -->
 
-- **Machine:** a cloud machine with four cores of an AMD EPYC 9D25,
-  running Linux. Yours will give other numbers. Pixar's build uses several
-  threads for some of this and should gain from more cores; this library uses
-  one.
+<!-- machine -->
+- **Machine:** AMD EPYC 9D25, 4 cores, Linux. Rust 1.99.1, `usd-core` 26.11.
+<!-- /machine -->
+- **Other machines** will give other numbers. Pixar's build uses several threads
+  for some of this and should gain from more cores; this library uses one.
 - **Method:** three fresh processes for each library, taking turns, with six runs
   in each. The first run in each process is dropped, and the table shows the
   median of the other fifteen.
@@ -236,13 +244,19 @@ part by part.
 
 ## Check it yourself
 
-The charts, the tables and the workbook can all be regenerated offline once the
-packages are installed.
+```console
+$ pip install usd-core==26.11
+$ scripts/verify.sh
+```
+
+That downloads OpenUSD at the commit used here
+([`c906570`](https://github.com/PixarAnimationStudios/OpenUSD/commit/c90657089762f2031ee24a0f253b545c18c53840)),
+builds and tests this code, compares every file, and says whether the results
+agree with the ones published on this page. To use another checkout, give its
+path. The rest runs offline:
 
 ```console
-$ pip install usd-core==26.11 openpyxl
-$ git clone --depth 1 https://github.com/PixarAnimationStudios/OpenUSD
-$ scripts/verify.sh OpenUSD        # build, test, compare every file
+$ pip install openpyxl
 $ python3 benchmarks/run.py        # measure both libraries
 $ python3 scripts/report.py        # rebuild the charts, workbook and tables
 ```
@@ -250,6 +264,7 @@ $ python3 scripts/report.py        # rebuild the charts, workbook and tables
 | Script | Does |
 | :-- | :-- |
 | [`scripts/verify.sh`](scripts/verify.sh) | Builds, tests and runs every comparison |
+| [`scripts/confirm.py`](scripts/confirm.py) | Compares the last run with the published numbers |
 | [`scripts/check.sh`](scripts/check.sh) | Runs one comparison and prints the differences |
 | [`scripts/museum.py`](scripts/museum.py) | Checks composition against OpenUSD's expected results |
 | [`scripts/schemas.py`](scripts/schemas.py) | Refreshes the bundled schemas from a newer OpenUSD |
