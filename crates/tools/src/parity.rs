@@ -72,6 +72,7 @@ fn one(mode: &str, file: &str) -> Result<String, String> {
         }
         "pcp" => pcp(file),
         "stage" => stage(file),
+        "geom" => geom(file),
         "flatten" => Ok(oxusd_sdf::write_usda(&oxusd_stage::Stage::open(file)?.flatten().data())),
         _ => Err(format!("unknown mode {mode}")),
     }
@@ -250,4 +251,51 @@ fn stage(file: &str) -> Result<String, String> {
         }
     });
     Ok(oxusd_sdf::write_usda(&layer.data()))
+}
+
+/// Six significant digits, as `%.6g` gives, with noise near zero dropped.
+fn six(x: f64) -> String {
+    if x.abs() < 1e-7 { "0".into() } else { oxusd_gf::fmt_g6(x) }
+}
+
+/// Transforms, visibility, purpose and bounds of every prim.
+fn geom(file: &str) -> Result<String, String> {
+    use oxusd_stage::Time;
+    let s = oxusd_stage::Stage::open(file)?;
+    let start = match (s.start_time(), s.end_time()) {
+        (None, _) | (_, None) => 1.0,
+        (Some(t), _) => t,
+    };
+    let mut out = String::new();
+    for time in [Time::Default, Time::At(start + 0.5)] {
+        out += &match time {
+            Time::Default => "time default\n".to_string(),
+            Time::At(t) => format!("time {}\n", six(t)),
+        };
+        let g = oxusd_geom::Geometry::at(time);
+        let mut open = vec![s.root_prim()];
+        let mut count = 0;
+        while let Some(prim) = open.pop().filter(|_| count <= 400) {
+            count += 1;
+            let m = g.world_transform(&prim);
+            let cells: Vec<String> = m.0.iter().flat_map(|r| r[..3].iter().map(|x| six(*x))).collect();
+            out += &format!("{} [{}]", prim.path(), cells.join(" "));
+            if prim.is_a("Imageable") {
+                let seen = if g.is_visible(&prim) { "inherited" } else { "invisible" };
+                out += &format!(" {} {seen}", g.purpose(&prim));
+            }
+            if prim.is_active() && prim.is_defined() && !prim.is_abstract() {
+                let b = g.world_bound(&prim, &["default", "render", "proxy", "guide"]).aligned_range();
+                if b.is_empty() {
+                    out += " empty";
+                } else {
+                    let v: Vec<String> = b.min.iter().chain(&b.max).map(|x| six(*x)).collect();
+                    out += &format!(" ({})", v.join(" "));
+                }
+            }
+            out.push('\n');
+            open.extend(prim.all_children().into_iter().rev());
+        }
+    }
+    Ok(out)
 }

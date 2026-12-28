@@ -63,3 +63,38 @@ impl BBox3d {
         r
     }
 }
+
+impl BBox3d {
+    pub fn volume(&self) -> f64 {
+        if self.range.is_empty() {
+            return 0.0;
+        }
+        let s = self.range.size();
+        let m = &self.matrix.0;
+        let c = crate::cross([m[1][0], m[1][1], m[1][2]], [m[2][0], m[2][1], m[2][2]]);
+        (crate::dot([m[0][0], m[0][1], m[0][2]], c) * s[0] * s[1] * s[2]).abs()
+    }
+    /// A box around both, in whichever of the two frames fits more tightly.
+    pub fn combine(&self, o: &BBox3d) -> BBox3d {
+        if self.range.is_empty() || o.range.is_empty() {
+            return if self.range.is_empty() { *o } else { *self };
+        }
+        let into = |a: &BBox3d, b: &BBox3d| {
+            let mut r = *a;
+            r.range.union(&BBox3d { range: b.range, matrix: b.matrix * a.matrix.inverse()? }.aligned_range());
+            Some(r)
+        };
+        match (into(self, o), into(o, self)) {
+            (Some(a), Some(b)) => {
+                let (v, w) = (a.volume(), b.volume());
+                if (v - w).abs() <= (1e-6 * v.max(w)).max(1e-10) || v < w { a } else { b }
+            }
+            (Some(a), None) | (None, Some(a)) => a,
+            _ => {
+                let mut r = self.aligned_range();
+                r.union(&o.aligned_range());
+                BBox3d { range: r, matrix: Mat4d::IDENTITY }
+            }
+        }
+    }
+}

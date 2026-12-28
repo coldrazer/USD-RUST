@@ -12,7 +12,7 @@ import sys
 # Make prototype numbering repeatable.
 os.environ["USD_ASSIGN_PROTOTYPES_DETERMINISTICALLY"] = "1"
 
-from pxr import Pcp, Sdf, Usd  # noqa: E402
+from pxr import Pcp, Sdf, Usd, UsdGeom  # noqa: E402
 
 
 def usda(path):
@@ -192,7 +192,38 @@ def stage(path):
     return out.ExportToString()
 
 
-MODES = {"stage": stage, "usda": usda, "layer": layer, "pcp": pcp, "flatten": flatten}
+def six(x):
+    return "0" if abs(x) < 1e-7 else "%.6g" % x
+
+
+def geom(path):
+    """Transforms, visibility, purpose and bounds of every prim."""
+    s = Usd.Stage.Open(path)
+    start = s.GetStartTimeCode() if s.HasAuthoredTimeCodeRange() else 1.0
+    purposes = [UsdGeom.Tokens.default_, UsdGeom.Tokens.render, UsdGeom.Tokens.proxy, UsdGeom.Tokens.guide]
+    out = []
+    for time in (Usd.TimeCode.Default(), Usd.TimeCode(start + 0.5)):
+        out.append("time " + ("default" if time.IsDefault() else six(time.GetValue())))
+        xforms = UsdGeom.XformCache(time)
+        boxes = UsdGeom.BBoxCache(time, purposes)
+        everything = Usd.TraverseInstanceProxies(Usd.PrimAllPrimsPredicate)
+        for i, prim in enumerate(Usd.PrimRange(s.GetPseudoRoot(), everything)):
+            if i > 400:
+                break
+            m = xforms.GetLocalToWorldTransform(prim)
+            line = "%s [%s]" % (prim.GetPath(), " ".join(six(m[r][c]) for r in range(4) for c in range(3)))
+            image = UsdGeom.Imageable(prim)
+            if image:
+                line += " %s %s" % (image.ComputePurpose(), image.ComputeVisibility(time))
+            if prim.IsActive() and prim.IsDefined() and not prim.IsAbstract():
+                b = boxes.ComputeWorldBound(prim).ComputeAlignedRange()
+                line += " empty" if b.IsEmpty() else " (%s)" % " ".join(
+                    six(x) for x in (*b.GetMin(), *b.GetMax()))
+            out.append(line)
+    return "\n".join(out) + "\n"
+
+
+MODES = {"geom": geom, "stage": stage, "usda": usda, "layer": layer, "pcp": pcp, "flatten": flatten}
 
 
 def save(out, i, text):

@@ -1,7 +1,7 @@
 //! Opening and populating a stage.
 
 use crate::clips::ClipSet;
-use crate::schema::registry;
+use crate::schema::{registry, SchemaKind};
 use crate::{Flags, Prim, PrimData};
 use oxusd_pcp::{ArcType, Cache, Payloads, PrimIndex};
 use oxusd_sdf::keys::*;
@@ -314,18 +314,21 @@ impl Stage {
 
     /// The type itself if it is known, or else the first known one among the
     /// fallbacks that the root layer suggests.
+    /// The schema to use for a prim type: itself, or the first fallback the
+    /// root layer lists that is known. Abstract schemas do not count.
     fn known_type(&self, ty: &Token) -> Token {
-        if ty.is_empty() || registry().kind(ty).is_some() {
+        let concrete = |t: &Token| registry().kind(t) == Some(SchemaKind::ConcreteTyped);
+        if ty.is_empty() || concrete(ty) {
             return ty.clone();
         }
         let data = self.root.data();
-        let fallbacks = data.dict(&Path::root(), "fallbackPrimTypes").and_then(|d| d.get(ty.as_str()));
-        match fallbacks {
-            Some(Value::TokenArray(v)) => {
-                v.iter().find(|t| registry().kind(t).is_some()).unwrap_or(ty).clone()
+        let fallbacks = data.dict(&Path::root(), "fallbackPrimTypes");
+        if let Some(Value::TokenArray(v)) = fallbacks.and_then(|d| d.get(ty.as_str())) {
+            if let Some(t) = v.iter().find(|t| concrete(t)) {
+                return t.clone();
             }
-            _ => ty.clone(),
         }
+        if registry().kind(ty).is_some() { Token::default() } else { ty.clone() }
     }
 
     fn type_info(&self, index: &PrimIndex) -> (Token, Vec<Token>) {
@@ -425,10 +428,19 @@ impl Stage {
     pub fn time_codes_per_second(&self) -> f64 {
         self.cache.layer_stack().time_codes_per_second
     }
+    /// Where the stage's animation starts, if it says.
     pub fn start_time(&self) -> Option<f64> {
-        self.metadata("startTimeCode")?.as_f64()
+        self.time_bound("startTimeCode", "startFrame")
     }
     pub fn end_time(&self) -> Option<f64> {
-        self.metadata("endTimeCode")?.as_f64()
+        self.time_bound("endTimeCode", "endFrame")
+    }
+    /// A session or root layer field, or the name it had in old files.
+    fn time_bound(&self, field: &str, old: &str) -> Option<f64> {
+        let root = Path::root();
+        [&self.session, &self.root].into_iter().find_map(|l| {
+            let data = l.data();
+            data.field(&root, field).or_else(|| data.field(&root, old))?.as_f64()
+        })
     }
 }
