@@ -72,7 +72,6 @@ Flatten,pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/ancestral_dup
 Flatten,pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/internal_reference/root.usda,Different answer,Composition or instancing rules newer than 26.11
 Flatten,pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/relocates/root.usda,Different answer,Composition or instancing rules newer than 26.11
 Flatten,pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/repeated_internal_reference/root.usda,Different answer,Composition or instancing rules newer than 26.11
-Flatten,pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/root_layer_stack_classes/root.usda,Different answer,Composition or instancing rules newer than 26.11
 Flatten,pxr/usd/pcp/testenv/testPcpMuseum_BasicInstancing.testenv/BasicInstancing/root.usda,Different answer,Composition or instancing rules newer than 26.11
 Flatten,pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndAncestralClasses.testenv/InstancingAndAncestralClasses/root.usda,Different answer,Composition or instancing rules newer than 26.11
 Flatten,pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndAncestralDuplicates.testenv/InstancingAndAncestralDuplicates/root.usda,Different answer,Composition or instancing rules newer than 26.11
@@ -116,15 +115,13 @@ Flatten,pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLExpressionEvaluating
 Flatten,pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLInstancingWithMaterials/ni_ni_material_binding_resolution_3.usda,Different answer,Other
 Flatten,pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLNativeImplicits/niCapsules.usda,Different answer,Prototypes numbered in another order
 Flatten,pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLNativeImplicits/niConicalFrustums.usda,Different answer,Prototypes numbered in another order
-Flatten,pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLPickAndHighlight/instance.usda,Different answer,Prototypes numbered in another order
 Flatten,pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLShadeMaterial/coloredCubes.usda,Different answer,Other
 "Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/ancestral_duplicate_specializes/root.usda,Different answer,Composition or instancing rules newer than 26.11
 "Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/internal_reference/root.usda,Different answer,Composition or instancing rules newer than 26.11
 "Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/relocates/root.usda,Different answer,Composition or instancing rules newer than 26.11
-"Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/root_layer_stack_classes/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/repeated_internal_reference/root.usda,Different answer,Composition or instancing rules newer than 26.11
 "Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpMuseum_BasicInstancing.testenv/BasicInstancing/root.usda,Different answer,Composition or instancing rules newer than 26.11
 "Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndAncestralClasses.testenv/InstancingAndAncestralClasses/root.usda,Different answer,Composition or instancing rules newer than 26.11
-"Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndAncestralDuplicates.testenv/InstancingAndAncestralDuplicates/root.usda,Different answer,Composition or instancing rules newer than 26.11
 "Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndArcsBeneathInstances.testenv/InstancingAndArcsBeneathInstances/nested.usda,Different answer,Composition or instancing rules newer than 26.11
 "Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndArcsBeneathInstances.testenv/InstancingAndArcsBeneathInstances/root.usda,Different answer,Composition or instancing rules newer than 26.11
 "Query a stage: types, metadata, values",pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndArcsBeneathInstances.testenv/InstancingAndArcsBeneathInstances/set.usda,Different answer,Composition or instancing rules newer than 26.11
@@ -143,6 +140,7 @@ Flatten,pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLShadeMaterial/colore
 "Query a stage: types, metadata, values",pxr/usd/sdf/testenv/testSdfParsing.testenv/baseline/234_target_and_connection_paths.usda,Only Pixar's build refuses it,Newer syntax that Pixar's 26.11 release refuses
 "Query a stage: types, metadata, values",pxr/usd/sdf/testenv/testSdfParsing.testenv/baseline/46_weirdStringContent.usda,Different answer,Other
 "Query a stage: types, metadata, values",pxr/usd/usd/testenv/testUsdInstancing/arcs_beneath_instances/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Query a stage: types, metadata, values",pxr/usd/usd/testenv/testUsdInstancing/proxy_targets/root.usda,Different answer,Composition or instancing rules newer than 26.11
 "Query a stage: types, metadata, values",pxr/usd/usd/testenv/testUsdInstancing/proxy_targets_root_class/root.usda,Different answer,Composition or instancing rules newer than 26.11
 "Query a stage: types, metadata, values",pxr/usd/usd/testenv/testUsdMetadata/assetPathsWithExpressions/root.usda,Different answer,Shows an asset path's value instead of its expression
 "Query a stage: types, metadata, values",pxr/usd/usd/testenv/testUsdValueClips/dataFormat/root.usda,Different answer,Splines in value clips (known gap)
@@ -179,10 +177,10 @@ Flatten,pxr/usdImaging/usdImagingGL/testenv/testUsdImagingGLShadeMaterial/colore
 "Query a stage: types, metadata, values",pxr/usd/sdf/testenv/testSdfUsdcMalformed/bad_overflow_size.usdc,Only USD-RUST refuses it,"Corrupt file, refused when opened instead of when read"
 "Query a stage: types, metadata, values",pxr/usd/sdf/testenv/testSdfUsdcMalformed/bad_oversize_zerocopy.usdc,Only USD-RUST refuses it,"Corrupt file, refused when opened instead of when read"
 "Query a stage: types, metadata, values",pxr/usd/sdf/testenv/testSdfUsdcMalformed/bad_str_oversize.usdc,Only USD-RUST refuses it,"Corrupt file, refused when opened instead of when read"
-"Geometry: transforms, bounds, primvars",pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/ancestral_classes/root.usda,Different answer,Composition or instancing rules newer than 26.11
 "Geometry: transforms, bounds, primvars",pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/ancestral_duplicate_specializes/root.usda,Different answer,Composition or instancing rules newer than 26.11
 "Geometry: transforms, bounds, primvars",pxr/usd/pcp/testenv/testPcpInstanceKey.testenv/equivalence/root_layer_stack_classes/root.usda,Different answer,Composition or instancing rules newer than 26.11
 "Geometry: transforms, bounds, primvars",pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndAncestralClasses.testenv/InstancingAndAncestralClasses/root.usda,Different answer,Composition or instancing rules newer than 26.11
+"Geometry: transforms, bounds, primvars",pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndAncestralDuplicates.testenv/InstancingAndAncestralDuplicates/root.usda,Different answer,Composition or instancing rules newer than 26.11
 "Geometry: transforms, bounds, primvars",pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndArcsBeneathInstances.testenv/InstancingAndArcsBeneathInstances/nested.usda,Different answer,Composition or instancing rules newer than 26.11
 "Geometry: transforms, bounds, primvars",pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndArcsBeneathInstances.testenv/InstancingAndArcsBeneathInstances/root.usda,Different answer,Composition or instancing rules newer than 26.11
 "Geometry: transforms, bounds, primvars",pxr/usd/pcp/testenv/testPcpMuseum_InstancingAndArcsBeneathInstances.testenv/InstancingAndArcsBeneathInstances/set.usda,Different answer,Composition or instancing rules newer than 26.11

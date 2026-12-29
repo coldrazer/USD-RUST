@@ -43,9 +43,9 @@
 <path fill="#eb6263" d="M824.77 316.0h5.23a0 0 0 0 1 0 0v20.00a0 0 0 0 1 -0 0h-5.23a0 0 0 0 1 -0 -0v-20.00a0 0 0 0 1 0 -0z"/>
 <text x="932.0" y="331.0" font-size="14" fill="#f0f6fc" text-anchor="end" font-weight="600" stroke="#0d1117" stroke-width="4" stroke-linejoin="round" paint-order="stroke">99.0%</text>
 <text x="314.0" y="365.0" font-size="14" fill="#f0f6fc" text-anchor="end" font-weight="400" stroke="#0d1117" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Flatten</text>
-<path fill="#00a888" d="M330.00 350.0h461.94a0 0 0 0 1 0 0v20.00a0 0 0 0 1 -0 0h-461.94a0 0 0 0 1 -0 -0v-20.00a0 0 0 0 1 0 -0z"/>
-<path fill="#4a535e" d="M793.94 350.0h24.87a0 0 0 0 1 0 0v20.00a0 0 0 0 1 -0 0h-24.87a0 0 0 0 1 -0 -0v-20.00a0 0 0 0 1 0 -0z"/>
-<path fill="#eb6263" d="M820.80 350.0h5.20a4 4 0 0 1 4 4v12.00a4 4 0 0 1 -4 4h-5.20a0 0 0 0 1 -0 -0v-20.00a0 0 0 0 1 0 -0z"/>
+<path fill="#00a888" d="M330.00 350.0h462.30a0 0 0 0 1 0 0v20.00a0 0 0 0 1 -0 0h-462.30a0 0 0 0 1 -0 -0v-20.00a0 0 0 0 1 0 -0z"/>
+<path fill="#4a535e" d="M794.30 350.0h24.87a0 0 0 0 1 0 0v20.00a0 0 0 0 1 -0 0h-24.87a0 0 0 0 1 -0 -0v-20.00a0 0 0 0 1 0 -0z"/>
+<path fill="#eb6263" d="M821.16 350.0h4.84a4 4 0 0 1 4 4v12.00a4 4 0 0 1 -4 4h-4.84a0 0 0 0 1 -0 -0v-20.00a0 0 0 0 1 0 -0z"/>
 <text x="932.0" y="365.0" font-size="14" fill="#f0f6fc" text-anchor="end" font-weight="600" stroke="#0d1117" stroke-width="4" stroke-linejoin="round" paint-order="stroke">98.2%</text>
 <text x="314.0" y="399.0" font-size="14" fill="#f0f6fc" text-anchor="end" font-weight="400" stroke="#0d1117" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Query a stage: types, metadata, values</text>
 <path fill="#00a888" d="M330.00 384.0h460.86a0 0 0 0 1 0 0v20.00a0 0 0 0 1 -0 0h-460.86a0 0 0 0 1 -0 -0v-20.00a0 0 0 0 1 0 -0z"/>

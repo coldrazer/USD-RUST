@@ -1,7 +1,7 @@
 {
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
-  "cores": 2,
+  "cpu": "AMD EPYC 9D25 126-Core Processor",
+  "cores": 4,
   "system": "Linux",
   "usd-core": "26.11",
-  "rust": "1.100.1"
+  "rust": "1.99.1"
 }

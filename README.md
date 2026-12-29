@@ -28,7 +28,7 @@ render: see [limits](#limits).
 <table>
   <tr><td align="right"><b>164 of 164</b></td><td>of OpenUSD's own composition test scenes give the expected result</td></tr>
   <tr><td align="right"><b>97.8% to 100%</b></td><td>agreement with Pixar's build across the USD files in its repository</td></tr>
-  <tr><td align="right"><b>9 of 15</b></td><td>benchmarks run faster than Pixar's C++ build</td></tr>
+  <tr><td align="right"><b>10 of 15</b></td><td>benchmarks run faster than Pixar's C++ build</td></tr>
   <tr><td align="right"><b>0</b></td><td>dependencies, and no <code>unsafe</code> code</td></tr>
 </table>
 <!-- /headline -->
@@ -119,7 +119,7 @@ skipped.
 | Pixar's build reads `.usdc` written here | 2,592 | 2,447 | 132 | 13 | 99.5% |
 | Pixar's build reads `.usdz` written here | 2,592 | 2,447 | 132 | 13 | 99.5% |
 | Compose every prim | 2,773 | 2,599 | 145 | 29 | 99.0% |
-| Flatten | 2,773 | 2,573 | 149 | 51 | 98.2% |
+| Flatten | 2,773 | 2,575 | 149 | 49 | 98.2% |
 | Query a stage: types, metadata, values | 2,773 | 2,567 | 145 | 61 | 97.8% |
 | Geometry: transforms, bounds, primvars | 2,773 | 2,570 | 145 | 58 | 97.9% |
 <!-- /match table -->
@@ -162,24 +162,24 @@ In most tests this library needs more memory than Pixar's build.
 <!-- speed table -->
 | Test | USD-RUST | Pixar's build | Faster | Memory, USD-RUST | Memory, Pixar's |
 | :-- | --: | --: | :-- | --: | --: |
-| Read text, 2,458 files from OpenUSD | 342 ms | 553 ms | **USD-RUST, 1.6×** | 113 MB | 67 MB |
-| Read text, large meshes | 1016 ms | 878 ms | Pixar's, 1.2× | 142 MB | 151 MB |
-| Read text, animation | 46.4 ms | 169 ms | **USD-RUST, 3.6×** | 60 MB | 42 MB |
-| Open binary, large meshes | 8.5 ms | 0.3 ms | Pixar's, 31× | 45 MB | 4 MB |
-| Open binary, animation | 18.6 ms | 2.7 ms | Pixar's, 6.9× | 54 MB | 7 MB |
-| Text to binary, large meshes | 1129 ms | 907 ms | Pixar's, 1.2× | 142 MB | 151 MB |
-| Text to binary, animation | 308 ms | 379 ms | **USD-RUST, 1.2×** | 125 MB | 77 MB |
-| Binary to text, large meshes | 813 ms | 949 ms | **USD-RUST, 1.2×** | 252 MB | 27 MB |
-| Binary to text, animation | 184 ms | 235 ms | **USD-RUST, 1.3×** | 77 MB | 12 MB |
-| Open stage, 2,000 references | 273 ms | 293 ms | **USD-RUST, 1.1×** | 118 MB | 45 MB |
-| Open stage, 20,000 instances | 384 ms | 671 ms | **USD-RUST, 1.7×** | 161 MB | 88 MB |
-| Flatten, 2,000 references | 850 ms | 1889 ms | **USD-RUST, 2.2×** | 273 MB | 67 MB |
-| Flatten, 20,000 instances | 736 ms | 639 ms | Pixar's, 1.2× | 77 MB | 19 MB |
-| World bounds, 2,000 references | 295 ms | 274 ms | Pixar's, 1.1× | 105 MB | 60 MB |
-| World bounds, 20,000 instances | 251 ms | 303 ms | **USD-RUST, 1.2×** | 48 MB | 31 MB |
+| Read text, 2,458 files from OpenUSD | 955 ms | 1011 ms | **USD-RUST, 1.1×** | 112 MB | 67 MB |
+| Read text, large meshes | 3665 ms | 1173 ms | Pixar's, 3.1× | 141 MB | 151 MB |
+| Read text, animation | 72.6 ms | 207 ms | **USD-RUST, 2.9×** | 60 MB | 42 MB |
+| Open binary, large meshes | 5.6 ms | 0.4 ms | Pixar's, 15× | 45 MB | 4 MB |
+| Open binary, animation | 20.2 ms | 2.9 ms | Pixar's, 7.0× | 54 MB | 6 MB |
+| Text to binary, large meshes | 3927 ms | 1272 ms | Pixar's, 3.1× | 141 MB | 151 MB |
+| Text to binary, animation | 440 ms | 467 ms | **USD-RUST, 1.1×** | 132 MB | 74 MB |
+| Binary to text, large meshes | 1444 ms | 1527 ms | **USD-RUST, 1.1×** | 233 MB | 27 MB |
+| Binary to text, animation | 284 ms | 386 ms | **USD-RUST, 1.4×** | 77 MB | 12 MB |
+| Open stage, 2,000 references | 378 ms | 396 ms | **USD-RUST, 1.0×** | 113 MB | 46 MB |
+| Open stage, 20,000 instances | 632 ms | 951 ms | **USD-RUST, 1.5×** | 161 MB | 97 MB |
+| Flatten, 2,000 references | 1333 ms | 2556 ms | **USD-RUST, 1.9×** | 286 MB | 68 MB |
+| Flatten, 20,000 instances | 1329 ms | 875 ms | Pixar's, 1.5× | 77 MB | 19 MB |
+| World bounds, 2,000 references | 409 ms | 455 ms | **USD-RUST, 1.1×** | 119 MB | 60 MB |
+| World bounds, 20,000 instances | 320 ms | 410 ms | **USD-RUST, 1.3×** | 48 MB | 34 MB |
 <!-- /speed table -->
 
-- **Machine:** a cloud machine with two cores of an Intel Xeon at 2.10 GHz,
+- **Machine:** a cloud machine with four cores of an AMD EPYC 9D25,
   running Linux. Yours will give other numbers. Pixar's build uses several
   threads for some of this and should gain from more cores; this library uses
   one.

@@ -1,41 +1,41 @@
 group,test,operation,scene,library,input_mb,prims,median_ms,fastest_ms,slowest_ms,runs,added_memory_mb
-operations,"Read text, 2,458 files from OpenUSD",read-list,accepted.list,oxusd,31.5,,341.852,339.423,352.499,15,112.9
-operations,"Read text, 2,458 files from OpenUSD",read-list,accepted.list,Pixar,31.5,,552.851,535.541,582.122,15,67.3
-operations,"Read text, large meshes",read-usda,meshes.usda,oxusd,93.16,,1015.571,958.251,1231.435,15,142.3
-operations,"Read text, large meshes",read-usda,meshes.usda,Pixar,93.16,,877.646,833.875,916.468,15,151.3
-operations,"Read text, animation",read-usda,animation.usda,oxusd,11.45,,46.425,45.648,64.597,15,60.3
-operations,"Read text, animation",read-usda,animation.usda,Pixar,11.45,,168.516,159.574,182.063,15,41.8
-operations,"Open binary, large meshes",read-usdc,meshes.usdc,oxusd,21.78,,8.502,7.243,9.75,15,45.3
-operations,"Open binary, large meshes",read-usdc,meshes.usdc,Pixar,21.78,,0.277,0.235,0.374,15,3.6
-operations,"Open binary, animation",read-usdc,animation.usdc,oxusd,7.74,,18.612,16.942,22.73,15,54.1
-operations,"Open binary, animation",read-usdc,animation.usdc,Pixar,7.74,,2.707,2.521,2.966,15,6.9
-operations,"Text to binary, large meshes",usda-to-usdc,meshes.usda,oxusd,93.16,,1128.515,1076.56,1148.152,15,142.3
-operations,"Text to binary, large meshes",usda-to-usdc,meshes.usda,Pixar,93.16,,907.36,829.346,947.581,15,151.3
-operations,"Text to binary, animation",usda-to-usdc,animation.usda,oxusd,11.45,,308.299,297.945,340.306,15,124.8
-operations,"Text to binary, animation",usda-to-usdc,animation.usda,Pixar,11.45,,379.428,362.672,405.882,15,77.4
-operations,"Binary to text, large meshes",usdc-to-usda,meshes.usdc,oxusd,21.78,,812.751,763.306,856.081,15,252.2
-operations,"Binary to text, large meshes",usdc-to-usda,meshes.usdc,Pixar,21.78,,949.352,872.945,980.495,15,26.9
-operations,"Binary to text, animation",usdc-to-usda,animation.usdc,oxusd,7.74,,184.196,158.351,192.481,15,77.1
-operations,"Binary to text, animation",usdc-to-usda,animation.usdc,Pixar,7.74,,235.238,196.819,241.064,15,12.1
-operations,"Open stage, 2,000 references",open-stage,city.usda,oxusd,0.47,58001,273.424,263.703,296.294,15,118.2
-operations,"Open stage, 2,000 references",open-stage,city.usda,Pixar,0.47,58001,292.59,260.197,307.013,15,45.3
-operations,"Open stage, 20,000 instances",open-stage,instances.usda,oxusd,5.28,580001,384.197,357.773,405.637,15,161.4
-operations,"Open stage, 20,000 instances",open-stage,instances.usda,Pixar,5.28,580001,671.203,634.718,694.75,15,88.5
-operations,"Flatten, 2,000 references",flatten,city.usda,oxusd,0.47,58001,849.554,778.242,900.07,15,272.7
-operations,"Flatten, 2,000 references",flatten,city.usda,Pixar,0.47,58001,1888.598,1792.536,2030.254,15,67.4
-operations,"Flatten, 20,000 instances",flatten,instances.usda,oxusd,5.28,580001,735.599,680.342,743.298,15,77.0
-operations,"Flatten, 20,000 instances",flatten,instances.usda,Pixar,5.28,580001,638.717,615.647,648.166,15,18.9
-operations,"World bounds, 2,000 references",bounds,city.usda,oxusd,0.47,58001,294.622,282.341,324.155,15,104.8
-operations,"World bounds, 2,000 references",bounds,city.usda,Pixar,0.47,58001,274.417,256.153,286.54,15,60.0
-operations,"World bounds, 20,000 instances",bounds,instances.usda,oxusd,5.28,580001,251.302,239.851,289.597,15,48.2
-operations,"World bounds, 20,000 instances",bounds,instances.usda,Pixar,5.28,580001,302.774,289.035,319.996,15,30.8
-scaling,"Open stage, 500 references",open-stage,city_500.usda,oxusd,0.12,14501,67.744,63.368,87.207,15,35.9
-scaling,"Open stage, 500 references",open-stage,city_500.usda,Pixar,0.12,14501,70.124,60.957,85.139,15,15.1
-scaling,"Open stage, 1,000 references",open-stage,city_1000.usda,oxusd,0.23,29001,131.641,126.81,136.575,15,63.4
-scaling,"Open stage, 1,000 references",open-stage,city_1000.usda,Pixar,0.23,29001,135.45,122.276,147.466,15,25.1
-scaling,"Open stage, 2,000 references",open-stage,city.usda,oxusd,0.47,58001,272.555,264.098,277.728,15,118.3
-scaling,"Open stage, 2,000 references",open-stage,city.usda,Pixar,0.47,58001,284.073,268.717,306.773,15,45.4
-scaling,"Open stage, 4,000 references",open-stage,city_4000.usda,oxusd,0.94,116001,585.516,560.791,598.373,15,228.0
-scaling,"Open stage, 4,000 references",open-stage,city_4000.usda,Pixar,0.94,116001,599.386,567.307,636.438,15,86.0
-scaling,"Open stage, 8,000 references",open-stage,city_8000.usda,oxusd,1.88,232001,1206.65,1152.416,1245.235,15,448.1
-scaling,"Open stage, 8,000 references",open-stage,city_8000.usda,Pixar,1.88,232001,1192.629,1118.463,1282.341,15,167.0
+operations,"Read text, 2,458 files from OpenUSD",read-list,accepted.list,oxusd,31.5,,954.666,942.692,1041.523,15,112.5
+operations,"Read text, 2,458 files from OpenUSD",read-list,accepted.list,Pixar,31.5,,1010.904,943.525,1158.943,15,67.4
+operations,"Read text, large meshes",read-usda,meshes.usda,oxusd,93.16,,3664.548,3600.987,3834.795,15,141.2
+operations,"Read text, large meshes",read-usda,meshes.usda,Pixar,93.16,,1173.001,1140.045,1227.701,15,151.2
+operations,"Read text, animation",read-usda,animation.usda,oxusd,11.45,,72.59,70.088,80.472,15,60.1
+operations,"Read text, animation",read-usda,animation.usda,Pixar,11.45,,207.479,203.111,221.953,15,41.8
+operations,"Open binary, large meshes",read-usdc,meshes.usdc,oxusd,21.78,,5.551,4.834,30.09,15,45.1
+operations,"Open binary, large meshes",read-usdc,meshes.usdc,Pixar,21.78,,0.375,0.269,0.646,15,3.5
+operations,"Open binary, animation",read-usdc,animation.usdc,oxusd,7.74,,20.154,19.843,42.492,15,54.0
+operations,"Open binary, animation",read-usdc,animation.usdc,Pixar,7.74,,2.893,2.47,3.08,15,6.3
+operations,"Text to binary, large meshes",usda-to-usdc,meshes.usda,oxusd,93.16,,3927.471,3854.859,4414.041,15,141.3
+operations,"Text to binary, large meshes",usda-to-usdc,meshes.usda,Pixar,93.16,,1271.645,1229.038,1303.066,15,151.2
+operations,"Text to binary, animation",usda-to-usdc,animation.usda,oxusd,11.45,,439.665,357.88,485.167,15,131.9
+operations,"Text to binary, animation",usda-to-usdc,animation.usda,Pixar,11.45,,466.724,432.842,514.355,15,74.3
+operations,"Binary to text, large meshes",usdc-to-usda,meshes.usdc,oxusd,21.78,,1443.568,1395.518,1593.65,15,233.2
+operations,"Binary to text, large meshes",usdc-to-usda,meshes.usdc,Pixar,21.78,,1526.572,1440.793,1644.799,15,27.3
+operations,"Binary to text, animation",usdc-to-usda,animation.usdc,oxusd,7.74,,283.565,272.019,309.268,15,76.8
+operations,"Binary to text, animation",usdc-to-usda,animation.usdc,Pixar,7.74,,385.803,376.227,507.5,15,12.4
+operations,"Open stage, 2,000 references",open-stage,city.usda,oxusd,0.47,58001,378.178,354.581,414.127,15,113.4
+operations,"Open stage, 2,000 references",open-stage,city.usda,Pixar,0.47,58001,396.01,332.813,506.694,15,46.1
+operations,"Open stage, 20,000 instances",open-stage,instances.usda,oxusd,5.28,580001,632.105,605.973,661.082,15,160.8
+operations,"Open stage, 20,000 instances",open-stage,instances.usda,Pixar,5.28,580001,951.389,785.649,1006.397,15,96.9
+operations,"Flatten, 2,000 references",flatten,city.usda,oxusd,0.47,58001,1332.885,1306.221,1450.968,15,286.2
+operations,"Flatten, 2,000 references",flatten,city.usda,Pixar,0.47,58001,2555.646,2486.162,2661.094,15,67.6
+operations,"Flatten, 20,000 instances",flatten,instances.usda,oxusd,5.28,580001,1328.561,1254.036,1640.247,15,77.0
+operations,"Flatten, 20,000 instances",flatten,instances.usda,Pixar,5.28,580001,874.954,830.031,954.839,15,19.1
+operations,"World bounds, 2,000 references",bounds,city.usda,oxusd,0.47,58001,408.629,396.032,423.018,15,118.9
+operations,"World bounds, 2,000 references",bounds,city.usda,Pixar,0.47,58001,455.493,404.508,529.738,15,60.1
+operations,"World bounds, 20,000 instances",bounds,instances.usda,oxusd,5.28,580001,319.959,311.295,328.766,15,48.4
+operations,"World bounds, 20,000 instances",bounds,instances.usda,Pixar,5.28,580001,409.649,346.475,669.846,15,34.5
+scaling,"Open stage, 500 references",open-stage,city_500.usda,oxusd,0.12,14501,85.839,81.708,95.211,15,33.5
+scaling,"Open stage, 500 references",open-stage,city_500.usda,Pixar,0.12,14501,95.79,94.053,110.455,15,15.9
+scaling,"Open stage, 1,000 references",open-stage,city_1000.usda,oxusd,0.23,29001,180.167,172.047,204.082,15,59.6
+scaling,"Open stage, 1,000 references",open-stage,city_1000.usda,Pixar,0.23,29001,200.744,188.545,270.348,15,25.9
+scaling,"Open stage, 2,000 references",open-stage,city.usda,oxusd,0.47,58001,370.132,355.962,438.055,15,113.5
+scaling,"Open stage, 2,000 references",open-stage,city.usda,Pixar,0.47,58001,471.422,391.061,592.537,15,46.8
+scaling,"Open stage, 4,000 references",open-stage,city_4000.usda,oxusd,0.94,116001,794.041,766.627,876.367,15,221.3
+scaling,"Open stage, 4,000 references",open-stage,city_4000.usda,Pixar,0.94,116001,885.19,782.631,985.706,15,87.8
+scaling,"Open stage, 8,000 references",open-stage,city_8000.usda,oxusd,1.88,232001,1650.033,1617.125,1732.871,15,436.8
+scaling,"Open stage, 8,000 references",open-stage,city_8000.usda,Pixar,1.88,232001,1931.391,1745.58,2168.829,15,170.6
